@@ -25,7 +25,7 @@ SKIP_PATHS = {
 }
 SKIP_PREFIXES = (
     ".github/", "studio-tests/kinds/", "studio-tests/studio-init/",
-    "tools/agent-init/", "tools/studio-init/",
+    "tests/", "tools/agent-init/", "tools/studio-init/",
 )
 IGNORE_LINES = (
     ".claude/settings.local.json", ".claude/agent-memory/", ".claude/worktrees/",

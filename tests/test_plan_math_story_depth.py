@@ -30,7 +30,7 @@ class StoryDepthTests(unittest.TestCase):
         if item_prefix:
             content = {'empty': '', 'comment': '# story', 'anchor': '&story',
                        'tag': '!!map'}[item_prefix]
-            text = text.replace(item + 'id:', item + content + '\n' + field + 'id:')
+            text = text.replace(item + 'id:', (item + content).rstrip() + '\n' + field + 'id:')
             text = text.replace('\n' + field, '\n' + space + '  ')
             if item_prefix == 'anchor':
                 text = text.replace('&story\n', '&first\n', 1)
@@ -117,7 +117,7 @@ stories:
 start: "2026-11-01"
 end: "2026-11-03"
 stories:
-  - status: done
+  - &first status: done
     priority: must-have
     blocker: ""
   - &story blocker: |

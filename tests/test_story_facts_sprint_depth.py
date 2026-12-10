@@ -30,7 +30,7 @@ def item(number, blocker, layout='inline', indent=2, padding=1):
         metadata = {'comment': '# story', 'empty': '', 'anchor': '&story' + str(number),
                     'tag': '!!map', 'quoted': ''}[layout]
         field = ' ' * (indent + 2)
-        return lead + metadata + '\n' + '\n'.join(field + line for line in lines) + '\n'
+        return (lead + metadata).rstrip() + '\n' + '\n'.join(field + line for line in lines) + '\n'
     prefix = '&story' + str(number) + ' ' if layout == 'inline-anchor' else ''
     return lead + prefix + lines[0] + '\n' + '\n'.join(field + line for line in lines[1:]) + '\n'
 
@@ -88,6 +88,7 @@ class SprintSelectionTests(unittest.TestCase):
         self.run_fixture(self.fixture('|\n  file: ' + DECOY + '\n  status: done',
                                       layout='inline-anchor'))
         self.run_fixture(self.fixture('"Waiting"', padding=4))
+        self.run_fixture(self.fixture('"Waiting"').replace('- file:', '- &path file:', 1))
 
     def test_missing_actual_story_is_reported_instead_of_reading_decoy(self):
         self.run_fixture(self.fixture('|\n  file: ' + DECOY + '\n  status: done'), missing=True)

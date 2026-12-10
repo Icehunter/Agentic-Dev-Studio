@@ -64,6 +64,12 @@ class CodeMarkersExcludeTest(unittest.TestCase):
         counts, _ = self.scan(sibling, '-sibling/*')
         self.assertEqual(counts, dict(scanned_files=1, todo=0, fixme=1))
 
+    def test_existing_absolute_exclusion_inside_root(self):
+        exclude = str(self.base / 'project *' / 'Assets/Plugins') + '/*'
+        counts, marks = self.scan(self.root / 'Assets', exclude)
+        self.assertEqual(counts, dict(scanned_files=1, todo=1, fixme=0))
+        self.assertEqual(marks, [['MARK', 'TODO', str(self.game), '1']])
+
     def test_existing_absolute_exclusion_outside_root(self):
         outside = self.write(self.base / 'outside/vendor.cs', '// FIXME outside\n')
         counts, _ = self.scan(outside, str(self.base / 'outside') + '/*')

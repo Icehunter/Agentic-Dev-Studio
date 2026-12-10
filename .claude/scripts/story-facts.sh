@@ -120,17 +120,18 @@ case "$SCOPE" in
       function emit() { if (f != "") printf "%s\t%s\n", f, (st == "" ? "-" : st); f = ""; st = "" }
       in_s {
         match($0, /^ */); depth = RLENGTH
-        item = ($0 ~ /^ *- / && (item_depth < 0 || depth == item_depth))
+        item = ($0 ~ /^ *-([ 	]|$)/ && (item_depth < 0 || depth == item_depth))
         if (item) {
           emit(); item_depth = depth; item_seen = 1
-          match($0, /^ *- +/); field_depth = RLENGTH
+          match($0, /^ *-[ 	]*/); field_depth = RLENGTH
           content = substr($0, field_depth + 1)
           if (content ~ /^(#|$)/ || content ~ /^([&!][^ \t]+[ \t]*)+(#.*)?$/) field_depth = -1
         }
         if (!item && field_depth < 0 && depth > item_depth && $0 !~ /^ *(#|$)/)
           field_depth = depth
         if (item_seen && (item || depth == field_depth)) {
-          field = substr($0, (item ? field_depth : depth) + 1)
+          field = item ? content : substr($0, depth + 1)
+          if (item) sub(/^([&!][^ 	]+[ 	]+)+/, "", field)
           if (field ~ /^file:/) f = val(field)
           if (field ~ /^status:/) st = val(field)
         }

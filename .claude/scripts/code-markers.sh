@@ -170,7 +170,11 @@ LONG="$LONG" SCOPE="$SCOPE" EXCL="$EXCL" SCAN_ROOT="$SCAN_ROOT" awk '
       rootprefix = ENVIRON["SCAN_ROOT"]
       if (index(matchpath, rootprefix) == 1) matchpath = substr(matchpath, length(rootprefix) + 1)
       skip = 0
-      for (i = 1; i <= nx; i++) if (xs[i] != "" && matchpath ~ pat2re(xs[i])) skip = 1
+      for (i = 1; i <= nx; i++) {
+        if (xs[i] == "") continue
+        pattern = pat2re(xs[i])
+        if (matchpath ~ pattern || lst[j] ~ pattern) { skip = 1; break }
+      }
       if (!skip) { ARGV[ARGC++] = (lst[j] ~ /^(\/|[A-Za-z]:)/) ? lst[j] : "./" lst[j]; nfiles++ }
     }
   }
