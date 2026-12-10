@@ -4,7 +4,8 @@ description: "Old name of /write-changelog. Prints one line, then runs /write-ch
 argument-hint: "[version|sprint-number]"
 user-invocable: true
 disable-model-invocation: true
-allowed-tools: Skill(write-changelog)
+allowed-tools:
+  - Skill(write-changelog)
 model: sonnet
 ---
 

@@ -10,12 +10,19 @@ A skill that needs config puts this near the top of its **body** (not frontmatte
 !`bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config --keys a,b`
 ````
 
-**and** pre-approves exactly that command in its own frontmatter, with its own
-directory name in the path:
+**and** pre-approves exactly that command in its own frontmatter, as an item of a
+**YAML list** (not a comma-separated line), using `${CLAUDE_SKILL_DIR}` in the rule:
 
 ````yaml
-allowed-tools: Read, …, Bash(bash "*/.claude/skills/<skill-name>/../../hooks/yaml-helper.sh" resolve_config *)
+allowed-tools:
+  - Read
+  - 'Bash(bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config *)'
 ````
+
+**Why a list.** A one-line `allowed-tools: A, B, Bash(bash "…" x *)` is not reliably
+split: a rule with spaces and quotes inside it did not match, and every typed
+`/skill` aborted with "This command requires approval". The list form matches.
+Do not write the grant with a `*/.claude/skills/<name>/` prefix.
 
 The command runs as preprocessing *before the model sees the skill*, and its
 output replaces the placeholder inline. The skill then reads the resolved values

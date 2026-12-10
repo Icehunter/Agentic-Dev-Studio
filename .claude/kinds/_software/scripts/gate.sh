@@ -5,7 +5,8 @@
 # the VERDICT line only echoes what docs/design/gate-verdict.md says. The
 # caller (the gate reviewer) applies judgement. Always exits 0.
 #
-# Usage: bash gate.sh [repo-root]     (default: current directory)
+# Usage: bash gate.sh [repo-root [--status-only]]   (default root: current directory)
+# --status-only prints STAGE and RIGOR without inspecting gate artifacts.
 # Reads gate.tsv beside this script (rows: stage, min_rigor, glob, pattern, label).
 #
 # Output:
@@ -49,6 +50,7 @@ fi
 [ "$cur" -ge 0 ] || cur=0
 [ "$(rigor_idx "$rigor")" -ge 0 ] || rigor=minimal
 echo "RIGOR: $rigor"
+[ "${2:-}" != "--status-only" ] || exit 0
 rcur=$(rigor_idx "$rigor")
 
 rows=$(grep -v -e '^[[:space:]]*#' -e '^[[:space:]]*$' "$TSV" 2>/dev/null | wc -l | tr -d ' ')

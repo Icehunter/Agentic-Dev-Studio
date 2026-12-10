@@ -4,7 +4,8 @@ description: "Old name of /project-settings. Prints one line, then runs /project
 argument-hint: "[key | key=value | --local key=value]"
 user-invocable: true
 disable-model-invocation: true
-allowed-tools: Skill(project-settings)
+allowed-tools:
+  - Skill(project-settings)
 model: sonnet
 ---
 

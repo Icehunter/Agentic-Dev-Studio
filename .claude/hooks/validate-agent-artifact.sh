@@ -54,6 +54,65 @@ fi
 # { "agent_id": "...", "agent_type": "qa-tester", "agent_transcript_path": "...",
 #   "last_assistant_message": "..." }
 
+# Not hook_warn (yaml-helper.sh): it also sets additionalContext, which on this
+# event would keep the subagent running. systemMessage only, escaped the same
+# way. The explicit CLI mode prints the same warnings as plain text.
+va_say() {
+  if [ "${_VA_MODE:-}" = explicit ]; then
+    printf '%s\n' "$1"
+    exit 0
+  fi
+  _va_m=$(printf '%s' "$1" | tr -d '\000-\010\013-\037' | sed 's/\\/\\\\/g; s/"/\\"/g' \
+    | awk '{ gsub(/\t/, "\\t"); if (NR > 1) printf "\\n"; printf "%s", $0 }')
+  printf '{"systemMessage":"%s"}\n' "$_va_m"
+  exit 0
+}
+
+va_check() {
+  local path="$1" physical absolute segment cursor=. row
+  local -a segments
+  path=${path//\\//}
+  physical=$(pwd -P)
+  absolute=$(pwd -W 2>/dev/null || printf '%s' "$PWD")
+  case "$path" in
+    "$PWD"/*) path=${path#"$PWD"/} ;;
+    "$physical"/*) path=${path#"$physical"/} ;;
+    "$absolute"/*) path=${path#"$absolute"/} ;;
+  esac
+  path=${path#./}
+  case "$path" in
+    ""|/*|[A-Za-z]:*|-*|*[[:cntrl:]]*|*'['*|*']'*|*'<'*|*'>'*|*'{'*|*'}'*)
+      va_say "Artifact check did not run for subagent $_VA_TYPE: provide a concrete file path inside the project." ;;
+  esac
+  case "/$path/" in
+    */../*|*/./*|*//*)
+      va_say "Artifact check did not run for subagent $_VA_TYPE: provide a concrete file path inside the project." ;;
+  esac
+  IFS=/ read -r -a segments <<< "$path"
+  for segment in "${segments[@]}"; do
+    cursor="$cursor/$segment"
+    [ ! -L "$cursor" ] || va_say "Artifact check did not run for subagent $_VA_TYPE: the artifact path uses a symbolic link."
+  done
+  [ -f .claude/scripts/write-guard.sh ] || va_say "Artifact check did not run for subagent $_VA_TYPE: the helper .claude/scripts/write-guard.sh is missing."
+  row=$(bash .claude/scripts/write-guard.sh --root . artifact "./$path" 2>/dev/null) || row=""
+  case "$row" in
+    ARTIFACT$'\t'*$'\t'missing)
+      va_say "Subagent $_VA_TYPE stopped, and the file its return contract named is not on disk: $path. Treat that phase as not done (error-recovery protocol, Trigger 0): resume the agent and tell it to write the file." ;;
+    ARTIFACT$'\t'*$'\t'present)
+      [ -f "$path" ] || va_say "The artifact named by subagent $_VA_TYPE is not a regular file: $path." ;;
+    *) va_say "Artifact check did not run for subagent $_VA_TYPE: the helper could not check the file." ;;
+  esac
+}
+
+# Explicit check after a finished handoff. Never read the client's transcript
+# or look for files that weren't named by the parent agent.
+if [ "${1:-}" = --path ]; then
+  _VA_MODE=explicit
+  _VA_TYPE=${3:-unnamed}
+  va_check "${2:-}"
+  exit 0
+fi
+
 INPUT=$(cat)
 
 # Claude Code's internal agents arrive with an empty agent_type
@@ -73,16 +132,6 @@ fi
 [ -n "$_VA_TYPE" ] || exit 0
 _VA_T=$(printf '%s' "$_VA_T" | sed 's|\\|/|g')
 
-# Not hook_warn (yaml-helper.sh): it also sets additionalContext, which on this
-# event would keep the subagent running. systemMessage only, escaped the same
-# way.
-va_say() {
-  _va_m=$(printf '%s' "$1" | tr -d '\000-\010\013-\037' | sed 's/\\/\\\\/g; s/"/\\"/g' \
-    | awk '{ gsub(/\t/, "\\t"); if (NR > 1) printf "\\n"; printf "%s", $0 }')
-  printf '{"systemMessage":"%s"}\n' "$_va_m"
-  exit 0
-}
-
 [ -n "$_VA_T" ] && [ -f "$_VA_T" ] || va_say "Artifact check did not run for subagent $_VA_TYPE: its transcript ($_VA_T) could not be read."
 # The first named path in the prompt, the transcript's first user message (a
 # JSONL line of type "user"); a template placeholder is not a path.
@@ -97,9 +146,6 @@ _VA_P=$(LC_ALL=C awk 'BEGIN { BINMODE = 3 }
     exit
   }' "$_VA_T")
 [ -n "$_VA_P" ] || exit 0
-[ -f .claude/scripts/write-guard.sh ] || va_say "Artifact check did not run for subagent $_VA_TYPE: the helper .claude/scripts/write-guard.sh is missing."
-case "$(bash .claude/scripts/write-guard.sh --root . artifact "$_VA_P" 2>/dev/null)" in
-  *"	missing") ;;
-  *) exit 0 ;;
-esac
-va_say "Subagent $_VA_TYPE stopped, and the file its return contract named is not on disk: $_VA_P. Treat that phase as not done (error-recovery protocol, Trigger 0): resume the agent and tell it to write the file."
+# The raw JSONL line doubles the separators in a Windows path.
+_VA_P=$(printf '%s' "$_VA_P" | sed 's/\\\\/\\/g')
+va_check "$_VA_P"

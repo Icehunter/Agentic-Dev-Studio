@@ -140,6 +140,35 @@ Hooks fail gracefully if optional tools are missing — you just lose validation
    - `/setup-engine godot 4.7` — configure an engine if you already know you want one
    - `/project-stage-detect` — analyze an existing project
 
+### Use the studio from OpenCode or Codex
+
+Install from a checkout of this template into an existing Git project. This
+also installs Claude Code's native studio files. Preview the install with
+`--dry-run`.
+
+```bash
+python3 /path/to/dev-studios/tools/studio-init/install.py /path/to/project
+```
+
+On Windows, use PowerShell with Git for Windows and Python 3.10+:
+
+```powershell
+& 'C:\src\dev-studios\tools\studio-init\studio-init.ps1' 'C:\src\My Game'
+```
+
+For zsh, add `source /path/to/dev-studios/tools/studio-init/studio-init.zsh`
+to your shell setup. Then run `studio-init [target-dir]` from any directory.
+Omit the target to use the current Git project root. `STUDIO_TEMPLATE`
+selects a different checkout of the template.
+
+Open a client at the project root. Use `/start` in Claude Code, `@start` in
+OpenCode, or `$start` in Codex. For a software project, set `project.kind` to
+`service`, `application`, or `generic` in `project.yaml` and follow the software
+workflow in the installed instructions.
+
+See [studio-init](tools/studio-init/README.md) for upgrades, native integration
+paths, and the checks each client runs.
+
 ## Engines
 
 | Engine | `engine.name` | Code root | Notes |

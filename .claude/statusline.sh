@@ -1,5 +1,16 @@
 #!/usr/bin/env bash
 
+# Claude's footer calls this with no arguments and sends session JSON on stdin.
+# Any client can run bash .claude/statusline.sh --project-only for the shared
+# project status. That mode reads the project files and does not read stdin.
+project_only=false
+case "${1:-}" in
+  --project-only) project_only=true ;;
+  -h|--help) printf 'Usage: bash .claude/statusline.sh [--project-only]\n'; exit 0 ;;
+  "") ;;
+  *) printf 'statusline: unknown option %s\n' "$1" >&2; exit 2 ;;
+esac
+
 # --- work from the project root ----------------------------------------------
 # Every path below is repo-relative, so a hook invoked with a working directory
 # that is not the repo root would silently read and write the WRONG TREE --
@@ -35,32 +46,55 @@ fi
 #
 # Segments: ctx% | model | production stage [| Epic > Feature > Task]
 
-input=$(cat)
-
-# --- Parse JSON (jq with grep fallback) ---
-# project_dir first: current_dir follows every `cd`, so after `cd src` the
-# status line looked for project.yaml in src/ and fell back to guessing.
-if command -v jq &>/dev/null; then
-  model=$(echo "$input" | jq -r '.model.display_name // "Unknown"')
-  used_pct=$(echo "$input" | jq -r '.context_window.used_percentage // empty')
-  cwd=$(echo "$input" | jq -r '.workspace.project_dir // .workspace.current_dir // .cwd // ""')
+if [ "$project_only" = true ]; then
+  cwd="."
 else
-  model=$(echo "$input" | grep -oE '"display_name"[[:space:]]*:[[:space:]]*"[^"]*"' | head -1 | sed 's/.*: *"//;s/"//')
-  used_pct=$(echo "$input" | grep -oE '"used_percentage"[[:space:]]*:[[:space:]]*[0-9]+' | head -1 | sed 's/.*: *//')
-  cwd=$(echo "$input" | grep -oE '"project_dir"[[:space:]]*:[[:space:]]*"[^"]*"' | head -1 | sed 's/.*: *"//;s/"//')
-  [ -z "$cwd" ] && cwd=$(echo "$input" | grep -oE '"current_dir"[[:space:]]*:[[:space:]]*"[^"]*"' | head -1 | sed 's/.*: *"//;s/"//')
-  [ -z "$model" ] && model="Unknown"
+  input=$(cat)
+
+  # project_dir first: current_dir follows every cd, so prefer the project root.
+  if command -v jq &>/dev/null; then
+    model=$(echo "$input" | jq -r '.model.display_name // "Unknown"')
+    used_pct=$(echo "$input" | jq -r '.context_window.used_percentage // empty')
+    cwd=$(echo "$input" | jq -r '.workspace.project_dir // .workspace.current_dir // .cwd // ""')
+  else
+    model=$(echo "$input" | grep -oE '"display_name"[[:space:]]*:[[:space:]]*"[^"]*"' | head -1 | sed 's/.*: *"//;s/"//')
+    used_pct=$(echo "$input" | grep -oE '"used_percentage"[[:space:]]*:[[:space:]]*[0-9]+' | head -1 | sed 's/.*: *//')
+    cwd=$(echo "$input" | grep -oE '"project_dir"[[:space:]]*:[[:space:]]*"[^"]*"' | head -1 | sed 's/.*: *"//;s/"//')
+    [ -z "$cwd" ] && cwd=$(echo "$input" | grep -oE '"current_dir"[[:space:]]*:[[:space:]]*"[^"]*"' | head -1 | sed 's/.*: *"//;s/"//')
+    [ -z "$model" ] && model="Unknown"
+  fi
+
+  # Normalize Windows paths.
+  cwd=$(echo "$cwd" | sed 's|\\|/|g')
+  [ -z "$cwd" ] && cwd="."
+  ctx_label="ctx: --"
+  [ -n "$used_pct" ] && ctx_label="ctx: ${used_pct}%"
 fi
 
-# Normalize Windows paths
-cwd=$(echo "$cwd" | sed 's|\\|/|g')
-[ -z "$cwd" ] && cwd="."
+print_status() {
+  if [ "$project_only" = true ]; then
+    printf '%s\n' "$1"
+  else
+    printf '%s' "${ctx_label} | ${model} | $1"
+  fi
+}
 
-# --- Context usage ---
-if [ -n "$used_pct" ]; then
-  ctx_label="ctx: ${used_pct}%"
-else
-  ctx_label="ctx: --"
+# Software packs have their own stages and rigor in docs/design/STATUS.md.
+# Their gate reads the same two observations without scanning gate artifacts.
+kind_reader="$cwd/.claude/scripts/kind-read.sh"
+if [ -f "$cwd/project.yaml" ] && [ -f "$kind_reader" ]; then
+  kind=$(bash "$kind_reader" "$cwd" | sed -n 's/^KIND: //p')
+  case "$kind" in
+    service|application|generic)
+      gate="$cwd/.studio/kind/gate.sh"
+      [ -f "$gate" ] || gate="$cwd/.claude/kinds/_software/scripts/gate.sh"
+      gate_status=$(bash "$gate" "$cwd" --status-only 2>/dev/null)
+      stage=$(printf '%s\n' "$gate_status" | sed -n 's/^STAGE: //p')
+      rigor=$(printf '%s\n' "$gate_status" | sed -n 's/^RIGOR: //p')
+      print_status "${stage:-Stage unavailable}${rigor:+ · $rigor}"
+      exit 0
+      ;;
+  esac
 fi
 
 # --- Config helper, sourced ONCE, interpreter resolved ONCE ---
@@ -290,4 +324,4 @@ fi
 
 # --- Assemble ---
 if [ -n "$path_pos" ]; then segment="$path_pos"; else segment="${stage}${rigor:+ · $rigor}"; fi
-printf "%s" "${ctx_label} | ${model} | ${segment}${breadcrumb}"
+print_status "${segment}${breadcrumb}"

@@ -30,8 +30,14 @@ else
 fi
 [ -n "$CCGS_ROOT" ] && cd "$CCGS_ROOT" 2>/dev/null || true
 
-# Notification hook — fires when Claude Code sends a notification
-# Shows a Windows toast via PowerShell
+# Notification sink for the Claude hook and the studio-init client adapters.
+# Claude keeps its existing default Windows balloon. Portable notifications
+# are opt-in via STUDIO_DESKTOP_NOTIFICATIONS=1.
+
+PORTABLE=0
+[ "${1:-}" = --portable ] && PORTABLE=1
+ENABLED=${STUDIO_DESKTOP_NOTIFICATIONS:-0}
+[ "$PORTABLE" = 1 ] && [ "$ENABLED" = 0 ] && exit 0
 
 # Read notification JSON from stdin
 INPUT=$(cat)
@@ -48,32 +54,40 @@ if [ -z "${MESSAGE:-}" ]; then
   MESSAGE=$(echo "$INPUT" | grep -oE '"message"[[:space:]]*:[[:space:]]*"[^"]*"' \
             | head -1 | sed 's/"message"[[:space:]]*:[[:space:]]*"//;s/"$//')
 fi
-if [ -z "$MESSAGE" ]; then
-  MESSAGE="Claude Code needs your attention"
-fi
+TITLE="Claude Code"
+[ "$PORTABLE" = 1 ] && TITLE="Studio"
+MESSAGE=${MESSAGE:-"$TITLE needs your attention"}
 
-# TRUNCATE FIRST, then escape. Escaping doubles each `'` into `''`, so cutting
-# at a fixed byte count afterwards can land between the two halves of a pair and
-# hand PowerShell an unbalanced quote. The command then fails to parse, and
-# because it is backgrounded with stderr discarded the only symptom is a
-# notification that never appears.
-MESSAGE_SAFE=$(printf '%s' "$MESSAGE" | head -c 200 | sed "s/'/''/g")
+MESSAGE=$(printf '%s' "$MESSAGE" | head -c 200)
 
 # Print first, then spawn: the line is the hook's output and must not wait on,
 # or interleave with, the background child.
-echo "Notification: $MESSAGE_SAFE"
+printf 'Notification: %s\n' "$MESSAGE"
+
+if ! command -v powershell.exe >/dev/null 2>&1; then
+  [ "$ENABLED" = 1 ] || exit 0
+  if [ "$(uname -s)" = Darwin ] && command -v osascript >/dev/null 2>&1; then
+    osascript -e 'on run argv' -e 'display notification (item 2 of argv) with title (item 1 of argv)' \
+      -e 'end run' "$TITLE" "$MESSAGE" </dev/null >/dev/null 2>&1 &
+  elif command -v notify-send >/dev/null 2>&1; then
+    notify-send -- "$TITLE" "$MESSAGE" </dev/null >/dev/null 2>&1 &
+  fi
+  exit 0
+fi
 
 # Show Windows balloon tip notification (works on all Windows 10/11 without extra modules).
 # Both stdout and stderr are detached, so the backgrounded child holds no pipe
 # that Claude Code waits on.
-powershell.exe -NonInteractive -WindowStyle Hidden -Command "
+# Pass strings as data, including quotes PowerShell would parse as delimiters.
+STUDIO_NOTIFICATION_TITLE="$TITLE" STUDIO_NOTIFICATION_MESSAGE="$MESSAGE" \
+powershell.exe -NonInteractive -WindowStyle Hidden -Command '
   Add-Type -AssemblyName System.Windows.Forms
-  \$notify = New-Object System.Windows.Forms.NotifyIcon
-  \$notify.Icon = [System.Drawing.SystemIcons]::Information
-  \$notify.BalloonTipTitle = 'Claude Code'
-  \$notify.BalloonTipText = '$MESSAGE_SAFE'
-  \$notify.Visible = \$true
-  \$notify.ShowBalloonTip(5000)
+  $notify = New-Object System.Windows.Forms.NotifyIcon
+  $notify.Icon = [System.Drawing.SystemIcons]::Information
+  $notify.BalloonTipTitle = $env:STUDIO_NOTIFICATION_TITLE
+  $notify.BalloonTipText = $env:STUDIO_NOTIFICATION_MESSAGE
+  $notify.Visible = $true
+  $notify.ShowBalloonTip(5000)
   Start-Sleep -Seconds 6
-  \$notify.Dispose()
-" >/dev/null 2>&1 &
+  $notify.Dispose()
+' </dev/null >/dev/null 2>&1 &

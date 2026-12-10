@@ -1,0 +1,4 @@
+name: generic
+extends: _software
+agents: []
+skills: []

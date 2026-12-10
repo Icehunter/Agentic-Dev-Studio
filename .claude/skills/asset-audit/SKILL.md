@@ -3,7 +3,15 @@ name: asset-audit
 description: "Audit assets against naming conventions, file size budgets, format standards. Finds orphaned assets, missing references."
 argument-hint: "[category|all]"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Bash(stat *), Bash(file *), Bash(od *), Bash(wc *), Bash(du *)
+allowed-tools:
+  - Read
+  - Glob
+  - Grep
+  - 'Bash(stat *)'
+  - 'Bash(file *)'
+  - 'Bash(od *)'
+  - 'Bash(wc *)'
+  - 'Bash(du *)'
 model: sonnet
 # Read-only diagnostic skill — no specialist agent delegation needed
 ---

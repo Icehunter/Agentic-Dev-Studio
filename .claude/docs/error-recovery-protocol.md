@@ -13,6 +13,13 @@ the return contract named a path, check that the path exists.** A named
 artifact that is not on disk is a FAILED PHASE, no matter how the agent's
 response reads.
 
+From the project root, run
+`bash .claude/hooks/validate-agent-artifact.sh --path "<expected path>" "<role>"`
+after the agent finishes. Use the path from the dispatch prompt. The check
+stays quiet for a present file and emits an advisory if the file is missing
+or the check could not run. Check the file before advancing even if a
+completion hook also ran.
+
 This trigger exists because the three below are not sufficient. They fire on
 BLOCKED, on an error, and on "cannot complete" — and an agent can fail in a way
 that is none of those. A parallel agent can do a lot of work and then return a

@@ -4,7 +4,24 @@ description: "Closes a finished story: verifies each acceptance criterion, check
 argument-hint: "[story-file-path] [--review full|lean|solo]"
 user-invocable: true
 disable-model-invocation: true
-allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion, Agent, Bash(bash "*/.claude/skills/story-done/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash .claude/scripts/story-facts.sh *), Bash(bash .claude/scripts/story-status.sh*), Bash(bash .claude/scripts/adr-status.sh *), Bash(bash .claude/scripts/md-section.sh *), Bash(bash .claude/scripts/review-receipts.sh check *), Bash(bash .claude/scripts/session-state.sh *), Bash(git status --porcelain*), Bash(git add -- *), Bash(git commit -m *)
+allowed-tools:
+  - Read
+  - Glob
+  - Grep
+  - Write
+  - Edit
+  - AskUserQuestion
+  - Agent
+  - 'Bash(bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config *)'
+  - 'Bash(bash .claude/scripts/story-facts.sh *)'
+  - 'Bash(bash .claude/scripts/story-status.sh*)'
+  - 'Bash(bash .claude/scripts/adr-status.sh *)'
+  - 'Bash(bash .claude/scripts/md-section.sh *)'
+  - 'Bash(bash .claude/scripts/review-receipts.sh check *)'
+  - 'Bash(bash .claude/scripts/session-state.sh *)'
+  - 'Bash(git status --porcelain*)'
+  - 'Bash(git add -- *)'
+  - 'Bash(git commit -m *)'
 model: sonnet
 ---
 

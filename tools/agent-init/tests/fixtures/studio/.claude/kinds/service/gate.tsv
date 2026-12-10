@@ -1,0 +1,2 @@
+# stage	min_rigor	glob	pattern	label
+Design	standard	docs/design/api-failures.md	-	api failures listed

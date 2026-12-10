@@ -41,8 +41,8 @@
 #          guard  engine  pass|fail <name|unset>      unset or Web passes; any other engine fails
 #          guard  root    pass|fail <why>             fails on a package.json, a file in the
 #                                                     code root (Web's, from the engine table:
-#                                                     src/; the template's CLAUDE.md, README.md
-#                                                     and .gitkeep do not count), an
+#                                                     src/; the template's instruction files,
+#                                                     README.md and .gitkeep do not count), an
 #                                                     engine.code_root set to another folder, or
 #                                                     a grown/* tag
 #          guard  clean   pass|fail <n> <first path>  the one-shot's files have no uncommitted
@@ -168,7 +168,8 @@ guard() {
   [ -z "$why" ] && [ -e package.json ] && why="package.json is at the root"
   [ -z "$why" ] && [ -e index.html ] && why="index.html is at the root (a game left there?)"
   if [ -z "$why" ] && [ -d "$CROOT" ]; then
-    first=$(find "$CROOT" -type f ! -path "$CROOT/CLAUDE.md" ! -path "$CROOT/README.md" ! -name .gitkeep 2>/dev/null | head -1)
+    first=$(find "$CROOT" -type f ! -path "$CROOT/CLAUDE.md" ! -path "$CROOT/AGENTS.md" \
+      ! -path "$CROOT/README.md" ! -name .gitkeep 2>/dev/null | head -1)
     [ -n "$first" ] && why="$CROOT/ holds $first"
   fi
   if [ -z "$why" ] && isgit; then

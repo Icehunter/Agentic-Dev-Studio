@@ -3,7 +3,17 @@ name: next-step
 description: "Names the one next step: make a game, change it after play, grow it, or the next studio-mode step. Use when asked what to do next, or stuck."
 argument-hint: "[optional: what you just finished, e.g. 'finished design-review' or 'stuck on ADRs']"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Bash(bash "*/.claude/skills/next-step/../../hooks/yaml-helper.sh" resolve_config *), Bash(bash "*/.claude/skills/next-step/../../scripts/story-status.sh"), Bash(bash .claude/scripts/story-status.sh*), Bash(bash .claude/scripts/artifact-check.sh *), Bash(bash ".claude/scripts/artifact-check.sh" *), Bash(bash ./.claude/scripts/artifact-check.sh *), Bash(git log *)
+allowed-tools:
+  - Read
+  - Glob
+  - Grep
+  - 'Bash(bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config *)'
+  - 'Bash(bash "${CLAUDE_SKILL_DIR}/../../scripts/story-status.sh")'
+  - 'Bash(bash .claude/scripts/story-status.sh*)'
+  - 'Bash(bash .claude/scripts/artifact-check.sh *)'
+  - 'Bash(bash ".claude/scripts/artifact-check.sh" *)'
+  - 'Bash(bash ./.claude/scripts/artifact-check.sh *)'
+  - 'Bash(git log *)'
 model: haiku
 ---
 

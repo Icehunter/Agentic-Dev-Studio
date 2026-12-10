@@ -932,10 +932,13 @@ No settings, config files or agents change. Your `project.yaml` and
 
 **Skills you have edited yourself.** If you customised a skill, keep your
 version and change two lines in it — the config line and the `allowed-tools`
-entry — to this form, with your skill's folder name in place of `<name>`:
+entry — to this form. `allowed-tools` must be a YAML list; a one-line comma list
+does not match this rule:
 
 ```markdown
-allowed-tools: …, Bash(bash "*/.claude/skills/<name>/../../hooks/yaml-helper.sh" resolve_config *)
+allowed-tools:
+  - …
+  - 'Bash(bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config *)'
 ```
 ```markdown
 !`bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config --keys <same keys as before>`

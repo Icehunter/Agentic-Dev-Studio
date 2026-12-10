@@ -4,7 +4,8 @@ description: "Old name of /next-step. Prints one line, then runs /next-step."
 argument-hint: "[optional: what you just finished, e.g. 'finished design-review' or 'stuck on ADRs']"
 user-invocable: true
 disable-model-invocation: true
-allowed-tools: Skill(next-step)
+allowed-tools:
+  - Skill(next-step)
 model: haiku
 ---
 

@@ -3,7 +3,16 @@ name: write-changelog
 description: "Writes a changelog from git commits and sprint data. Use for an internal or player-facing one."
 argument-hint: "[version|sprint-number]"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Write, Edit, Bash(bash "*/.claude/skills/write-changelog/../../hooks/yaml-helper.sh" resolve_config *), Bash(git log *), Bash(git tag --list*), Bash(git rev-parse *)
+allowed-tools:
+  - Read
+  - Glob
+  - Grep
+  - Write
+  - Edit
+  - 'Bash(bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config *)'
+  - 'Bash(git log *)'
+  - 'Bash(git tag --list*)'
+  - 'Bash(git rev-parse *)'
 model: sonnet
 ---
 

@@ -7,6 +7,13 @@ uses the studio as it stands.
 
 ## Install
 
+If you used `studio-init`, the kind roles, skills, and gate are already
+installed for Claude Code, OpenCode, and Codex. Set `project.kind` in
+`project.yaml` and follow `.studio/kind/workflow.md` from the project root.
+Run `bash .studio/kind/gate.sh` to inspect the current software gate.
+
+For the standalone OpenCode routing setup, use:
+
 ```bash
 ai-init --kind service --studio-dir <this repo>
 ```
