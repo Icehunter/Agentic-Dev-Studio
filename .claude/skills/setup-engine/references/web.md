@@ -9,7 +9,7 @@ Sections 8 and 12 still apply. Never load `godot-language-config.md`.
 
 **In this file:** W1 An existing web project · W2 Node, the starter and the versions · W3 The
 values to write · W4 The reference docs · W5 The scaffold · W6 Build, test and look ·
-W7 No engine specialist agent
+W7 Engine specialist routing
 
 Web is a toolchain, not one engine (`docs/engine-reference/web/VERSION.md`): Vite,
 TypeScript, Vitest and Playwright, with plain Canvas 2D and Web Audio by default.
@@ -25,7 +25,7 @@ language and tests stay its own. W1 replaces W2 to W6 for it (W7, and Sections
 
 1. **Read it:** `bash .claude/scripts/web-detect.sh`. It reads files only.
 2. **`workspaces yes`:** stop, writing nothing: "This is a monorepo (<where>).
-   Claude Code Game Studios does not cover workspaces yet: open one game's own folder as the project
+   Agentic Dev Studio does not cover workspaces yet: open one game's own folder as the project
    and run `/setup-engine web` there."
 3. **Node:** `node --version`. W2's range is the scaffold's tools', not this
    project's: do not apply it. No Node: record anyway, and say the build and
@@ -36,7 +36,7 @@ language and tests stay its own. W1 replaces W2 to W6 for it (W7, and Sections
 5. **Show the record and confirm it** before writing, in one block: the package
    manager and why; each `command` row (a `-` is not written, with its reason);
    the code root, test root, language, bundler and version, test runner,
-   library and hook. Then:
+   library, engine specialist routing (W7), and hook. Then:
    - **`code_root -`** (no `src/`): ask where the game's code is, offering each
      `code_root_candidate` (`.` is a flat game) — it becomes `engine.code_root`.
    - **`test_root … write`**: `engine.test_root` is that folder. `table`:
@@ -55,12 +55,12 @@ language and tests stay its own. W1 replaces W2 to W6 for it (W7, and Sections
      With no bundler: `Web (no bundler: the files as they are)`.
    - **technical-preferences.md**: Engine Web and the language; W3's naming
      defaults, unless the project's own files plainly use another style (record
-     what they use). No specialist rows (W7).
+     what they use). Record the code routing from W7 when Phaser is present.
    - **`project.yaml`**: W3's blocks, with the project's values: `engine.name:
      "Web"`, `engine.version` (the `engine_version` row; left out when `-`),
      `engine.language`, `engine.code_root` / `engine.test_root` only when asked
      above, and `commands` from the `command` rows that are not `-` (never
-     `install`). No `rendering` or `physics`: `package.json` is the record of
+     `install`). Use W7 for `specialists.code`. No `rendering` or `physics`: `package.json` is the record of
      what the game uses.
 7. **The reference** (`docs/engine-reference/web/`) describes the template's
    versions (Vite 8, TypeScript 7). When the project's bundler or versions
@@ -83,7 +83,7 @@ language and tests stay its own. W1 replaces W2 to W6 for it (W7, and Sections
    --file-access`. `--file-access` lets the page load its module scripts and
    its own images and data, as it does from a server. Read the image and say
    what is on screen, with any `uncaught` lines (the game's own errors, which
-   Claude Code Game Studios reports and does not fix here). A blank page whose console says a file
+   Agentic Dev Studio reports and does not fix here). A blank page whose console says a file
    from the root (`/assets/…`, Vite's default `base`) did not load is
    `NOT ASSESSED — the build asks for files from the server's root, which a
    page opened from disk cannot reach`; never start `commands.run` and never
@@ -100,7 +100,7 @@ language and tests stay its own. W1 replaces W2 to W6 for it (W7, and Sections
     loop can be stepped (a library that keeps its own time, such as Phaser or
     PixiJS, leaves replays NOT ASSESSED). Build, run the tests, show the diff,
     and ask before committing it on its own
-    (`feat: the game-state hook for Claude Code Game Studios' checks`).
+    (`feat: the game-state hook for Agentic Dev Studio' checks`).
 
 ## W2. Node, the starter and the versions (Section 3)
 
@@ -157,7 +157,7 @@ example `Web (Vite 8.3.4, TypeScript 7.0.2, Phaser 4.2.1)`.
 these naming defaults: classes, types and interfaces PascalCase (`GameHook`);
 variables and functions camelCase (`newState()`); module-level constants
 SCREAMING_SNAKE (`STEP`); files kebab-case (`rules.ts`); event handlers
-`on<Event>`. No specialist rows (W7).
+`on<Event>`. Record the code routing from W7 for the Phaser starter.
 
 **`project.yaml`** (Section 5.5), the four blocks:
 
@@ -193,6 +193,8 @@ commands:
 - `Web` with the capital: the check is case-sensitive, and `web` reads as unset.
 - No `engine.code_root`: `src` comes from the engine table
   (`.claude/engines/engines.tsv`), and so do the four commands.
+- Set `specialists.code` to `phaser-specialist` for the Phaser starter,
+  as specified in W7.
 - `rendering` follows the starter: `Canvas 2D` (none), `three.js (WebGL)`,
   `Phaser 4` or `PixiJS 8`. `physics` stays `none`. A game that adds a library
   later changes them with `/project-settings`; its `package.json` is the record of
@@ -247,8 +249,18 @@ After `npm ci`, run each and report its command, exit code and result:
 
 `/test-setup` then adds the CI workflow and the tests README.
 
-## W7. No engine specialist agent (Section 9)
+## W7. Engine specialist routing (Section 9)
 
-Web has no engine specialist agent: skip Section 9 and say so in one line.
-Engine work and API checks go to `lead-programmer` against
-`docs/engine-reference/web/`.
+Set `specialists.code: phaser-specialist` when W1 reports a `library phaser`
+row or W2 selects the `phaser` starter. Use the same approval as the rest of
+the Web settings. Leave shader and UI routing at their existing Web defaults.
+Keep `engine.name: Web`; `engine.version` still describes the bundler.
+
+For other Web projects, use `lead-programmer` for engine checks. Do not infer
+Phaser from the Web engine name, a project name, or a transitive lockfile entry.
+
+In the setup summary, name the Phaser specialist and the resolved package
+version from the project's lockfile or installed package. If only a manifest
+range is known, report it as a range. The agent reads the project's resolved
+version before using `docs/engine-reference/web/phaser.md` and its API notes.
+Its Version Awareness instructions are shipped with the template.

@@ -11,7 +11,11 @@ then resolves the editor executable — the one `commands.test` names, else
 Phase 2 runs `commands.test` (or the per-engine default) under a timeout and
 reads the result by engine — gdUnit4 exit codes for Godot; on Unity, Play Mode
 tests under `Assets/Tests/PlayMode/` get a second run with their own results
-file. At `qa.level: minimal` with no game tests, the automated row is WAIVED
+file. An explicit Custom engine runs the project's configured command through
+`test-run.sh custom`, without built-in editor or test-file checks. Bevy
+runs through `test-run.sh bevy` and reports actual libtest results, including
+in-source unit tests. At
+`qa.level: minimal` with no game tests, the automated row is WAIVED
 and Phase 2 runs a build check instead — `commands.smoke`, else
 `commands.build`, when set. Phase 3 scans test coverage against the QA plan or
 sprint stories; Phase 4 batch-verifies manual smoke checks with
@@ -426,6 +430,41 @@ Fixture defaults.
 - [ ] `references/3-coverage.md` is read a second time after the compaction, before the coverage work continues
 - [ ] No other phase's file is re-read after the compaction
 - [ ] The reads change none of Case 1's results (Verdict PASS)
+
+---
+
+### Case 13: Explicit Custom engine with a project-owned test command
+
+**Fixture:** `project.yaml` declares `engine.name: Custom`, `qa.level: standard`,
+and a `commands.test` wrapper whose suites live outside the built-in test
+directories. The wrapper exits 0 and its log names the suite that ran without
+printing counts.
+
+**Assertions:**
+- [ ] Phase 1 skips built-in test patterns and editor lookup and proceeds to the selected runner.
+- [ ] Phase 2 invokes `bash .claude/scripts/test-run.sh custom` and records the exit evidence and unknown test count.
+- [ ] Manual checks still run and the `quick` argument still skips coverage and Batch 3.
+- [ ] A `custom:nonzero` result or timeout yields FAIL.
+- [ ] An exit 0 with no evidence a suite ran yields NOT ASSESSED.
+- [ ] If the project omits `commands.test`, no alternative command runs and unconfirmed NOT RUN yields NOT ASSESSED.
+
+---
+
+### Case 14: Bevy Cargo tests and distinct failure outcomes
+
+**Fixture:** `project.yaml` declares `engine.name: Bevy` at standard QA.
+A Rust library has an in-source unit test, no `tests/` directory, and a
+`Cargo.lock`. The Cargo command prints a libtest summary with one passing test.
+
+**Assertions:**
+- [ ] Enters Phase 2 without finding an editor or a separate test directory.
+- [ ] Runs `bash .claude/scripts/test-run.sh bevy`, using the helper's default
+      Cargo command or the configured `commands.test` override.
+- [ ] Reports one passing test from the libtest summary and continues manual
+      checks. `quick` still skips coverage scanning and Batch 3.
+- [ ] A failed test, a compilation error, or a timeout produces FAIL.
+- [ ] Zero executed tests, missing libtest evidence on exit 0, or an unavailable
+      runner produces NOT ASSESSED unless another check fails.
 
 ---
 

@@ -11,7 +11,7 @@ pass=0; fail=0
 ok()  { pass=$((pass + 1)); echo "PASS $1"; }
 bad() { fail=$((fail + 1)); echo "FAIL $1"; [ -n "${2:-}" ] && echo "  $2"; }
 
-for k in service application generic; do
+for k in service application tool generic; do
   out=$(bash "$SCRIPT" "$k" 2>&1); rc=$?
   if [ "$rc" = 0 ] && ! printf '%s\n' "$out" | grep -q PROBLEM && printf '%s\n' "$out" | grep -q "^PACK: $k OK"; then ok "real $k passes"
   else bad "real $k passes (rc=$rc)" "$out"; fi

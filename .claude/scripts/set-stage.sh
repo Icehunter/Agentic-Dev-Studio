@@ -29,7 +29,8 @@
 # production/stage.txt gets the stage name with no trailing newline.
 # A file already holding the stage is left byte-for-byte alone. Each file's new
 # text is made in full first, then copied over it in place, so it keeps its
-# mode and a symlink stays one.
+# mode and a symlink stays one. Writers hold a lock and restore the original
+# contents if either write or the read-back check fails.
 #
 # Output: TSV.
 #   project.yaml <replaced|inserted|added-block|created|unchanged> <line or ->
@@ -87,19 +88,93 @@ else
 fi
 [ -f "$HERE/project-state.sh" ] || { echo "set-stage: $HERE/project-state.sh is missing; cannot read the stage back" >&2; exit 1; }
 
-# replace_file TARGET NEWFILE — the new text, made in full in NEWFILE first,
-# copied over TARGET in place, so TARGET keeps its mode, a symlink stays a
-# symlink and a hard link sees the change (a mv would put a new file there).
-replace_file() {
-  if ! cat "$2" > "$1" 2>/dev/null; then
-    echo "set-stage: could not write $1; the new text is kept in $2" >&2
-    exit 1
+Y_NEW="" Y_STATUS="" T_NEW="" Y_BACKUP="" T_BACKUP=""
+Y_ATTEMPTED=0 T_ATTEMPTED=0 COMMITTED=0 LOCKED=0
+Y_TARGET=./project.yaml T_TARGET=production/stage.txt
+LOCK=".ccgs-stage-lock"
+
+restore_stage_file() {
+  if [ -n "$2" ]; then
+    cmp -s "$2" "$1" || cat "$2" > "$1"
+  else
+    rm -f "$1"
   fi
-  rm -f "$2"
+}
+
+finish_stage_write() {
+  local result=$?
+  trap - EXIT
+  if [ "$COMMITTED" = 0 ]; then
+    if [ "$Y_ATTEMPTED" = 1 ] && ! restore_stage_file "$Y_TARGET" "$Y_BACKUP"; then
+      echo "set-stage: could not restore project.yaml; backup: $Y_BACKUP" >&2
+      Y_BACKUP=""
+    fi
+    if [ "$T_ATTEMPTED" = 1 ] && ! restore_stage_file "$T_TARGET" "$T_BACKUP"; then
+      echo "set-stage: could not restore production/stage.txt; backup: $T_BACKUP" >&2
+      T_BACKUP=""
+    fi
+  fi
+  for file in "$Y_NEW" "$Y_STATUS" "$T_NEW" "$Y_BACKUP" "$T_BACKUP"; do
+    [ -z "$file" ] || rm -f "$file"
+  done
+  [ "$LOCKED" = 0 ] || rmdir "$LOCK"
+  exit "$result"
+}
+
+if [ "$DRY" = 0 ]; then
+  mkdir "$LOCK" 2>/dev/null || { echo "set-stage: cannot acquire $LOCK; another stage write may be active" >&2; exit 1; }
+  LOCKED=1
+fi
+trap finish_stage_write EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+# Existing links can be restored in place. For a dangling link, track the
+# missing referent so rollback removes the newly created file, not the link.
+stage_write_target() {
+  local path="$1" link hops=0
+  while [ -L "$path" ] && [ ! -e "$path" ]; do
+    if [ "$hops" = 40 ]; then
+      echo "set-stage: cannot resolve $1" >&2
+      return 1
+    fi
+    link=$(readlink "$path") || return 1
+    case "$link" in
+      /*) path="$link" ;;
+      *) path="${path%/*}/$link" ;;
+    esac
+    hops=$((hops + 1))
+  done
+  printf '%s' "$path"
+}
+
+backup_stage_file() {
+  local target="$1" backup
+  if [ ! -e "$target" ] && [ ! -L "$target" ]; then
+    return 0
+  fi
+  if [ ! -f "$target" ] || [ ! -w "$target" ]; then
+    echo "set-stage: cannot update $target" >&2
+    return 1
+  fi
+  backup=$(mktemp "${target%/*}/.ccgs-stage-XXXXXX") || return 1
+  if ! cat "$target" > "$backup"; then
+    rm -f "$backup"
+    return 1
+  fi
+  printf '%s' "$backup"
+}
+
+publish_stage_file() {
+  if ! cat "$2" > "$1"; then
+    echo "set-stage: could not write ${1#./}" >&2
+    return 1
+  fi
 }
 
 # --- project.yaml ----------------------------------------------------------
-Y_ACTION=""; Y_LINE="-"; Y_NEW=""
+Y_ACTION=""; Y_LINE="-"
 if [ ! -f project.yaml ]; then
   Y_ACTION="created"
   # The framework version these scripts ship with; update-check.sh holds the
@@ -121,7 +196,7 @@ if [ ! -f project.yaml ]; then
     echo ""
     echo "project:"
     echo "  stage: $STAGE"
-  } > "$Y_NEW"
+  } > "$Y_NEW" || exit 1
 else
   Y_NEW=$(mktemp "./.ccgs-stage-XXXXXX" 2>/dev/null) || { echo "set-stage: cannot create a temporary file in $(pwd)" >&2; exit 1; }
   Y_STATUS="$Y_NEW.status"
@@ -261,7 +336,7 @@ else
       if (NR == 0 && (0 in ins)) print ins[0]
       printf "%s\t%s\t%s\n", action, at, (nst > 1 ? stlines : "") > ENVIRON["STATUS"]
     }
-  ' project.yaml > "$Y_NEW"
+  ' project.yaml > "$Y_NEW" || exit 1
   IFS="$(printf '\t')" read -r Y_ACTION Y_LINE Y_DUPS < "$Y_STATUS" 2>/dev/null
   rm -f "$Y_STATUS"
   if [ "${Y_ACTION:-}" = "unsupported" ]; then
@@ -289,12 +364,22 @@ if [ "$DRY" = 1 ]; then
   exit 0
 fi
 
-[ -n "$Y_NEW" ] && replace_file project.yaml "$Y_NEW"
+if [ -n "$Y_NEW" ]; then
+  Y_TARGET=$(stage_write_target "$Y_TARGET") || exit 1
+  Y_BACKUP=$(backup_stage_file "$Y_TARGET") || exit 1
+fi
 if [ "$T_ACTION" = "written" ]; then
-  mkdir -p production 2>/dev/null
-  T_NEW=$(mktemp "production/.ccgs-stage-XXXXXX" 2>/dev/null) || { echo "set-stage: cannot create a temporary file in production/" >&2; exit 1; }
-  printf '%s' "$STAGE" > "$T_NEW" || { rm -f "$T_NEW"; echo "set-stage: could not write production/stage.txt" >&2; exit 1; }
-  replace_file production/stage.txt "$T_NEW"
+  mkdir -p production || exit 1
+  T_NEW=$(mktemp "production/.ccgs-stage-XXXXXX") || exit 1
+  printf '%s' "$STAGE" > "$T_NEW" || exit 1
+  T_TARGET=$(stage_write_target "$T_TARGET") || exit 1
+  T_BACKUP=$(backup_stage_file "$T_TARGET") || exit 1
+  T_ATTEMPTED=1
+  publish_stage_file "$T_TARGET" "$T_NEW" || exit 1
+fi
+if [ -n "$Y_NEW" ]; then
+  Y_ATTEMPTED=1
+  publish_stage_file "$Y_TARGET" "$Y_NEW" || exit 1
 fi
 
 # --- read back through the one reader -------------------------------------
@@ -305,7 +390,8 @@ printf 'project.yaml\t%s\t%s\nstage.txt\t%s\t-\n' "$Y_ACTION" "$Y_LINE" "$T_ACTI
 printf 'stage_yaml\t%s\tproject.yaml\nstage_txt\t%s\tproduction/stage.txt\n' "$SY" "$ST"
 if [ "$SY" != "$STAGE" ] || [ "$ST" != "$STAGE" ]; then
   echo "set-stage: after writing, project.yaml reads '$SY' and production/stage.txt reads '$ST', not '$STAGE'." >&2
-  echo "  A split stage misleads every reader; fix the file that differs before going on." >&2
+  echo "  Restoring the prior stage files." >&2
   exit 4
 fi
+COMMITTED=1
 exit 0

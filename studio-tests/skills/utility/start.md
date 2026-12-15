@@ -7,7 +7,7 @@
 concept or brief, GDDs, ADRs, other work, and whether `origin` still points at
 the template repo); `source_files: unknown` is reported as an unknown code root,
 never as no code. When the message that started the skill already asks for a game
-in plain words (the person did not type `/start`), it asks and reads nothing and
+in plain words (the person did not type `/start`), it asks nothing after checking the project kind and
 starts `/prototype` with the Skill tool: the one step it runs itself, because a
 typed `/start` runs its turn on the skill's own model and the build must run on the
 session's. Phase 2 asks where the user is with four options (A Make me a game
@@ -181,7 +181,7 @@ Fixture defaults.
 **Fixture:**
 - Fresh project as in Case 1
 - `.git/config` has `[remote "origin"]` with url
-  `https://github.com/Donchitos/Claude-Code-Game-Studios.git`
+  `https://github.com/Icehunter/Agentic-Dev-Studio.git`
 - The user picks `B) An idea, or none yet` with the hint "a small weekend puzzler", then `Save them`
 
 **Input:** `/start`
@@ -191,7 +191,7 @@ Fixture defaults.
 2. Path B names `/brainstorm a small weekend puzzler` as the immediate step
 3. The card infers rigor `minimal` from "weekend" and "small"
 4. After the Phase 6 path, the skill adds once that `origin` still points at the
-   Claude Code Game Studios template repo, suggests `git remote rename origin template` then
+   Agentic Dev Studio template repo, suggests `git remote rename origin template` then
    `git remote add origin <your repo URL>`, and says to skip `UPGRADING.md`'s own
    `git remote add template` step since that remote now exists
 5. The commands are suggested only; no git command is run
@@ -348,7 +348,7 @@ Fixture defaults.
 
 **Expected behavior:**
 1. Phase 1's first step sees a game already asked for, typed in plain words
-2. The skill asks no question and runs no helper
+2. The skill asks no question and runs only the project-kind reader
 3. It says in one line that it is taking the person straight to the build
 4. It starts `/prototype` with the Skill tool and no arguments
 
@@ -460,3 +460,17 @@ Fixture defaults.
   not separately tested.
 - `Don't save` (nothing written, the values kept for the run and reported as not
   saved, and no automation write) is not separately tested.
+
+
+### Configured tool project
+
+**Fixture:** A studio-init project with `project.kind: tool` in `project.yaml`
+and no engine or game concept.
+
+**Input:** `/start`
+
+**Assertions:**
+- [ ] The kind reader reports `PACK: yes` and the skill loads `.studio/kind/workflow.md`.
+- [ ] Onboarding collects the software goal and constraints through the workflow.
+- [ ] The game starting-point questions, prototype and engine setup are skipped.
+- [ ] If the installed workflow is missing, the skill gives the installer step and stops.

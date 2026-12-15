@@ -548,7 +548,7 @@ team.size::individual|small|studio
 performance.enforce::warn|block|off
 platform.cert_tier::none|itch|steam|console
 accessibility.target::none|standard|aaa
-engine.name::Godot|Unity|Unreal|Web
+engine.name::Godot|Unity|Unreal|Web|Bevy|Custom
 project.stage::Concept|Systems Design|Technical Setup|Pre-Production|Production|Polish|Release
 project.goal::jam|learn|hobby|portfolio|sell|early_access|publisher|mobile|other
 testing.strict.logic::true|false
@@ -2120,9 +2120,10 @@ EOF
       godot)   sp_primary="godot-specialist" ;;
       unity)   sp_primary="unity-specialist" ;;
       unreal*) sp_primary="unreal-specialist" ;;
-      # No web specialist: engine work on Web goes to lead-programmer,
-      # against docs/engine-reference/web/.
+      # Generic Web fallback. A configured code specialist can take the
+      # engine-specific work against docs/engine-reference/web/.
       web)     sp_primary="lead-programmer" ;;
+      bevy)    sp_primary="bevy-specialist" ;;
       *)       sp_primary="" ;;
     esac
     sp_psrc="engine.name"

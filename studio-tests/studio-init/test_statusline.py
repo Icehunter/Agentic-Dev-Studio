@@ -79,7 +79,7 @@ class StatusLine(unittest.TestCase):
             "model": {"display_name": "Claude test"},
             "context_window": {"used_percentage": 17},
         })
-        for kind in ("service", "application", "generic"):
+        for kind in ("service", "application", "tool", "generic"):
             with self.subTest(kind=kind):
                 self.write(
                     "project.yaml",

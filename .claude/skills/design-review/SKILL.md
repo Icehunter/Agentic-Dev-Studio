@@ -474,6 +474,7 @@ Build the option list dynamically — only include options that are genuinely ne
 - `[_] Run /consistency-check — verify this GDD's values don't conflict with existing GDDs` (always include if ≥1 other GDD exists)
 - `[_] Run /review-all-gdds — holistic design-theory review across all designed systems` (include if ≥2 GDDs exist)
 - `[_] Run /design-system [next-system] — next in design order` (always include, name the actual system)
+- `[_] Plan /doc-condense [reviewed-gdd-path] as a separate follow-up` (include only when the document is Approved and has review history or superseded material worth moving; give the command without invoking it)
 - `[_] Stop here`
 
 Assign letters A, B, C… only to included options. Mark the most pipeline-advancing option as `(recommended)`.

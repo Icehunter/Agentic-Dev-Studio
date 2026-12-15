@@ -287,11 +287,11 @@ Fixture defaults.
 ### Case 9: An existing web project — recorded as it is, no game file changed
 
 **Fixture:**
-- A git repository holding a web game committed before Claude Code Game Studios: `package.json`
+- A git repository holding a web game committed before Agentic Dev Studio: `package.json`
   (scripts `dev`, `build` = `webpack --config webpack/config.prod.js`, `test` =
   `jest`), `package-lock.json`, `src/`, `tests/score.test.js`, webpack and Jest in
   `devDependencies`, Phaser in `dependencies`, no `tsconfig.json`, no
-  `window.game`; Claude Code Game Studios' files added in a later commit; no `node_modules/`
+  `window.game`; Agentic Dev Studio' files added in a later commit; no `node_modules/`
 - Variant A — `package.json` has `"workspaces": ["packages/*"]`
 
 **Input:** `/setup-engine web`
@@ -397,3 +397,33 @@ Fixture defaults.
   "no engine installed"; not separately tested.
 - A Blueprint-primary Unreal answer (`engine.language: "Blueprint"`) follows
   Case 3 with the other Language line; not separately tested.
+
+
+### Existing project with a custom engine
+
+**Input:** `/setup-engine custom` in a project with an established build script,
+a nonstandard code root, and an explicit test command.
+
+- [ ] Reuses project-provided paths and commands, then asks before writing.
+- [ ] Records `engine.name: Custom` and preserves unrelated config.
+- [ ] Shows the selected test command through a dry run.
+- [ ] Leaves files unchanged if approval is declined.
+- [ ] With `engine.name: Custom` already set, guided setup stays on the Custom path.
+
+
+### Bevy workspace
+
+**Input:** `/setup-engine bevy` in a Rust workspace with one locked Bevy version.
+
+- [ ] Uses the resolved locked version and asks before writing Studio config.
+- [ ] Preserves the existing manifest and workspace commands.
+- [ ] Records Bevy specialist routing and Cargo test command selection.
+- [ ] Reports multiple locked versions as ambiguous and stops before writing.
+
+### Existing libGDX project
+
+**Input:** `/setup-engine libgdx` in a multi-module project with a Gradle wrapper.
+
+- [ ] Reads the selected game module's confirmed dependency version and paths.
+- [ ] Proposes Custom mode, the confirmed Gradle tasks, and the libGDX specialist.
+- [ ] Preserves build files and verifies command selection without starting Gradle.

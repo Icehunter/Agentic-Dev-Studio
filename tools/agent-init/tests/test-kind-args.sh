@@ -47,10 +47,16 @@ out="$(run_init "$R2" --kind service --studio-dir "$STUDIO")"; rc=$?
 printf '%s\n' "$out" | grep -qF "not implemented" && bad "real run still deferred"
 [ "$fail" -eq 0 ] && ok "real run stages"
 
+# Tool pack is staged from the real studio.
+TOOL_REPO="$(new_repo)"
+run_init "$TOOL_REPO" --kind tool --studio-dir "$TESTS_DIR/../../.." >/dev/null || bad "tool install failed"
+[ -f "$TOOL_REPO/.opencode/skills/tool-contract-checklist/SKILL.md" ] || bad "tool skill not staged"
+grep -q 'tool contract recorded' "$TOOL_REPO/.opencode/scripts/gate.tsv" || bad "tool gate not staged"
+
 # 2. failures
 R3="$(new_repo)"; expect_fail "bogus" "$R3" "unknown kind: bogus" --kind bogus --studio-dir "$STUDIO"
 R4="$(new_repo)"; expect_fail "bogus dry" "$R4" "unknown kind: bogus" --kind bogus --studio-dir "$STUDIO" --dry-run
-for k in game tool engine mod library; do
+for k in game engine mod library; do
   R5="$(new_repo)"; expect_fail "$k" "$R5" "$k has no pack; omit --kind" --kind "$k" --studio-dir "$STUDIO" --dry-run
 done
 INIT_REAL="$INIT"; INIT="$(outside_init)"

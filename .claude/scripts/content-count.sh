@@ -23,7 +23,7 @@
 #                   registry.sh, deprecated ones left out
 #   found [--engine E] [--files]
 #                   content files on disk for the engine (godot, unity,
-#                   unreal or web; default: engine.name as project-state.sh reads it)
+#                   unreal, web or bevy; default: engine.name as project-state.sh reads it)
 #   band FOUND SPECIFIED
 #                   the percentage and status band of one pair
 #   gap             rows `system<TAB>type<TAB>specified<TAB>found` on stdin:
@@ -304,10 +304,11 @@ case "$LOW" in
   unity) ENG=unity ;;
   unreal*) ENG=unreal ;;
   web) ENG=web ;;
+  bevy) ENG=bevy ;;
   *)
-    if [ "$ESRC" = flag ]; then usage "--engine takes godot, unity, unreal or web, got $RAW"; fi
+    if [ "$ESRC" = flag ]; then usage "--engine takes godot, unity, unreal, web or bevy, got $RAW"; fi
     printf 'engine\t%s\t%s\n' "$RAW" "$ESRC"
-    echo "content-count: engine $RAW has no content rules here (godot, unity, unreal or web)" >&2
+    echo "content-count: engine $RAW has no content rules here (godot, unity, unreal, web or bevy)" >&2
     exit 3 ;;
 esac
 # The roots, from the engine table: assets/, then the engine's asset root
@@ -348,6 +349,7 @@ printf '%s\n' "$LIST" | ENG="$ENG" SHOWFILES="$SHOWFILES" awk '
   }
   # Is e one of the engine data extensions for type g.
   function extok(g, e) {
+    if (eng == "bevy") return (e == "ron" || e == "json" || e == "yaml")
     if (eng == "unreal") return (e == "uasset")
     if (eng == "unity") return (e == "json" || e == "yaml" || e == "asset" || e == "prefab")
     if (g == "characters") return (e == "json" || e == "tres" || e == "asset" || e == "yaml" || e == "tscn" || e == "prefab")
@@ -367,12 +369,12 @@ printf '%s\n' "$LIST" | ENG="$ENG" SHOWFILES="$SHOWFILES" awk '
     if (match(fname, /\.[^.]*$/)) ext = tolower(substr(fname, RSTART + 1))
     # The first folder to look in: under assets/ only below assets/data/.
     first = 2; datalock = 0
-    if (root == "assets") { datalock = 1; first = (n >= 3 && tolower(seg[2]) == "data") ? 3 : n }
+    if (root == "assets" && eng != "bevy") { datalock = 1; first = (n >= 3 && tolower(seg[2]) == "data") ? 3 : n }
     srcroot = (eng == "godot" && root == "src")
     for (gi = 1; gi <= ng; gi++) {
       g = G[gi]; hit = 0; nh = 0
       # Web has no scene files: its levels are data files in a levels/ folder.
-      if (g == "levels" && eng != "web") {
+      if (g == "levels" && eng != "web" && eng != "bevy") {
         sceneext = (eng == "godot") ? "tscn" : ((eng == "unity") ? "unity" : "umap")
         if (ext != sceneext) continue
         hit = 1

@@ -33,8 +33,8 @@ run_case "kind: application" "project:
   kind: application" - "KIND: application${nl}SOURCE: project.yaml${nl}PACK: yes"
 run_case "kind: generic" "project:
   kind: generic" - "KIND: generic${nl}SOURCE: project.yaml${nl}PACK: yes"
-run_case "kind: tool has no pack" "project:
-  kind: tool" - "KIND: tool${nl}SOURCE: project.yaml${nl}PACK: no"
+run_case "kind: tool" "project:
+  kind: tool" - "KIND: tool${nl}SOURCE: project.yaml${nl}PACK: yes"
 run_case "kind: game explicit" "project:
   kind: game" - "KIND: game${nl}SOURCE: project.yaml${nl}PACK: no"
 run_case "kind: bogus" "project:
@@ -44,7 +44,7 @@ run_case "project.local.yaml kind ignored" "project:
   kind: service" "KIND: game${nl}SOURCE: default${nl}PACK: no"
 run_case "project.local.yaml does not override project.yaml" "project:
   kind: tool" "project:
-  kind: service" "KIND: tool${nl}SOURCE: project.yaml${nl}PACK: no"
+  kind: service" "KIND: tool${nl}SOURCE: project.yaml${nl}PACK: yes"
 
 echo "$pass passed, $fail failed"
 [ "$fail" = 0 ]

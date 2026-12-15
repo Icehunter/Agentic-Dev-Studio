@@ -10,6 +10,7 @@ allowed-tools:
   - Write
   - 'Bash(grep -q ''com.unity.test-framework'' Packages/manifest.json)'
   - 'Bash(bash .claude/scripts/test-scaffold.sh web*)'
+  - 'Bash(bash .claude/scripts/test-scaffold.sh bevy*)'
   - 'Bash(bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config *)'
 model: sonnet
 ---
@@ -26,14 +27,15 @@ every file write follows `.claude/docs/automation-modes.md`
 
 This skill scaffolds the automated testing infrastructure for the project.
 It detects the configured engine, generates the appropriate test runner
-configuration, creates the standard directory layout, and wires up CI/CD
-so tests run on every push.
+configuration and creates the standard directory layout. For Bevy, it sets up
+local testing and records what the project's CI runner needs.
 
 Run this once during the Technical Setup phase, before any implementation
 begins. A test framework installed at sprint start costs 30 minutes.
 A test framework installed at sprint four costs 3 sprints.
 
-**Output:** `tests/` directory structure + `.github/workflows/tests.yml`
+**Output:** Test documentation, QA evidence folder and smoke checklist.
+Supported CI templates also create `.github/workflows/tests.yml`.
 
 ---
 

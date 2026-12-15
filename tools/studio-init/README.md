@@ -13,8 +13,8 @@ engine for shared scripts. The clients and installer can run natively on
 Windows.
 
 ```powershell
-& 'C:\src\dev-studios\tools\studio-init\studio-init.ps1' -DryRun 'C:\src\My Game'
-& 'C:\src\dev-studios\tools\studio-init\studio-init.ps1' 'C:\src\My Game'
+& 'C:\src\Agentic-Dev-Studio\tools\studio-init\studio-init.ps1' -DryRun 'C:\src\My Game'
+& 'C:\src\Agentic-Dev-Studio\tools\studio-init\studio-init.ps1' 'C:\src\My Game'
 ```
 
 The installed project has a PowerShell entry point for shared helpers:
@@ -39,13 +39,15 @@ automatic search misses a custom installation.
 
 ### macOS and Linux
 
+For a persistent alias to the checkout, follow the [zsh link setup](../../README.md#link-studio-init-in-zsh). To source the checkout directly:
+
 ```zsh
-source /path/to/dev-studios/tools/studio-init/studio-init.zsh
+source /path/to/Agentic-Dev-Studio/tools/studio-init/studio-init.zsh
 studio-init --dry-run /path/to/project
 studio-init /path/to/project
 ```
 
-The direct entry point is `python3 /path/to/dev-studios/tools/studio-init/install.py`.
+The direct entry point is `python3 /path/to/Agentic-Dev-Studio/tools/studio-init/install.py`.
 `STUDIO_TEMPLATE` selects a different template checkout. The installer uses
 current working-tree contents for the tracked base files and generates the
 client integrations from the skills, agents, and kind packs in that checkout.

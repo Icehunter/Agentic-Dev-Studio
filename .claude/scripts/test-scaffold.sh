@@ -13,7 +13,7 @@
 #
 # Usage: bash .claude/scripts/test-scaffold.sh ENGINE [--dry-run | --list] [--root DIR]
 #          [--module NAME] [--project NAME] [--date YYYY-MM-DD]
-#   ENGINE          godot, unity, unreal or web (the engine.name values, in any case;
+#   ENGINE          godot, unity, unreal, bevy or web (the engine.name values, in any case;
 #                   UE5 is not one)
 #   --dry-run       print what would be created (WOULD_CREATE), write nothing
 #   --list          print the project-relative paths this engine's scaffold
@@ -34,9 +34,11 @@
 #   unity    Assets/Tests/EditMode/EditModeTests.asmdef,
 #            Assets/Tests/PlayMode/PlayModeTests.asmdef
 #   unreal   Source/<Module>/Private/Tests/README.md
+#   bevy     shared README, QA evidence folder and smoke checklist only
 #   web      tests/unit/.gitkeep, tests/integration/.gitkeep, playwright.config.ts
 #            (the web scaffold's own, .claude/engines/web/scaffold/)
-#   all      .github/workflows/tests.yml, tests/smoke/critical-paths.md
+#   all      tests/smoke/critical-paths.md
+#   except Bevy  .github/workflows/tests.yml
 # The skill asks Godot's two test folders to hold a .gdignore_placeholder file;
 # Godot knows no such name (.gdignore would hide the folder from the editor and
 # from the test runner), so they hold an empty .gitkeep, which keeps the empty
@@ -93,11 +95,11 @@ while [ $# -gt 0 ]; do
     *) [ -z "$ENGINE" ] || usage "one engine at a time, got $ENGINE and $1"; ENGINE="$1"; shift ;;
   esac
 done
-[ -n "$ENGINE" ] || usage "no engine: godot, unity, unreal or web"
+[ -n "$ENGINE" ] || usage "no engine: godot, unity, unreal, bevy or web"
 ENG=$(printf '%s' "$ENGINE" | tr '[:upper:]' '[:lower:]')
 case "$ENG" in
-  godot|unity|unreal|web) ;;
-  *) usage "engine must be godot, unity, unreal or web (the engine.name values), got $ENGINE" ;;
+  godot|unity|unreal|bevy|web) ;;
+  *) usage "engine must be godot, unity, unreal, bevy or web (the engine.name values), got $ENGINE" ;;
 esac
 # A module or project name goes into paths and file text: letters, digits and _ only.
 for _n in "$MODULE_ARG" "$PROJECT_ARG"; do
@@ -146,6 +148,7 @@ case "$ENG" in
   godot) ENGNAME=Godot ;;
   unity) ENGNAME=Unity ;;
   unreal) ENGNAME=Unreal ;;
+  bevy) ENGNAME=Bevy ;;
   web) ENGNAME=Web ;;
 esac
 if [ -n "$VER" ]; then ENGTXT="$ENGNAME $VER"; else ENGTXT="$ENGNAME [version]"; fi
@@ -176,7 +179,7 @@ list_paths() {
     unreal) echo "$UNREAL_README" ;;
     web) echo tests/unit/.gitkeep; echo tests/integration/.gitkeep; echo playwright.config.ts ;;
   esac
-  echo "$CI"
+  [ "$ENG" = bevy ] || echo "$CI"
   echo "$SMOKE"
 }
 if [ "$MODE" = list ]; then
@@ -669,6 +672,35 @@ jobs:
 TPL_CI_WEB
 }
 
+tpl_readme_bevy() {
+  cat <<'TPL_README_BEVY'
+# Test Infrastructure
+
+**Engine**: @ENGINE@
+**Test framework**: Cargo and Rust's built-in test harness
+**Setup date**: @DATE@
+
+## Local checks
+
+- Run the project's `commands.test`. The default is `cargo test --locked`
+  from the Cargo workspace root.
+- Keep unit tests beside the code in `#[cfg(test)]` modules. Use `tests/*.rs`
+  as integration test targets, or keep the workspace's existing test targets.
+  Integration tests use the public API of the crate's library target.
+- Use `cargo check --all-targets --locked` to check that the application and
+  test targets compile. It does not start the game or verify rendering.
+- Run the playable checks in [the smoke checklist](smoke/critical-paths.md).
+  Save screenshots and manual results in `production/qa/evidence/`.
+
+## CI
+
+Use the repository's existing CI configuration. When adding a job, use the
+project's pinned Rust toolchain and Cargo command. Identify the OS libraries and
+display, audio, or GPU requirements of the enabled Bevy features before choosing
+a runner and verify the job there.
+TPL_README_BEVY
+}
+
 tpl_smoke() {
   cat <<'TPL_SMOKE'
 # Smoke Test: Critical Paths
@@ -769,7 +801,7 @@ render() {
 content_of() {
   case "$1" in
     "$README")
-      case "$ENG" in godot) tpl_readme_godot ;; unity) tpl_readme_unity ;; unreal) tpl_readme_unreal ;; web) tpl_readme_web ;; esac | render ;;
+      case "$ENG" in godot) tpl_readme_godot ;; unity) tpl_readme_unity ;; unreal) tpl_readme_unreal ;; bevy) tpl_readme_bevy ;; web) tpl_readme_web ;; esac | render ;;
     "$CI")
       case "$ENG" in godot) tpl_ci_godot ;; unity) tpl_ci_unity ;; unreal) tpl_ci_unreal ;; web) tpl_ci_web ;; esac | render ;;
     "$SMOKE") tpl_smoke ;;
@@ -862,6 +894,8 @@ case "$ENG" in
     if made "$CI"; then
       need ue_root "$CI" "set UE_ROOT on the self-hosted Windows runner"
     fi ;;
+  bevy)
+    [ -f Cargo.toml ] || need cargo_manifest Cargo.toml "run /setup-engine bevy to configure the Cargo project" ;;
   web)
     if [ ! -f package.json ]; then
       need package_json package.json "no package.json: /setup-engine web makes the project first"

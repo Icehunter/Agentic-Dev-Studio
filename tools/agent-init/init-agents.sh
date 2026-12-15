@@ -45,8 +45,8 @@ Usage: init-agents.sh [options]     (run inside a git repo)
   --lock-others      also write .claude/settings.json and .codex/config.toml that block Claude Code and
                      Codex from editing the repo or committing (opt in; it blocks those tools here)
   --omo              also write .opencode/oh-my-openagent.json (only useful where the plugin is active, not OpenCode 2)
-  --kind KIND        add a kind pack from the studio: service|application|generic, or none to remove it.
-                     Needs --studio-dir (or \$DEV_STUDIOS). game|tool|engine|mod|library have no pack
+  --kind KIND        add a kind pack from the studio: service|application|tool|generic, or none to remove it.
+                     Needs --studio-dir (or \$DEV_STUDIOS). game|engine|mod|library have no pack
   --studio-dir DIR   dev-studios checkout holding .claude/kinds/<kind> (default: \$DEV_STUDIOS, else the repo this script sits in)
                      A re-run without --kind reuses the kind recorded in AGENTS.md; another --kind removes the
                      files only the old pack installed
@@ -141,8 +141,8 @@ need() { [ -f "$1" ] || { echo "pack file missing: $1" >&2; exit 1; }; }
 resolve_packs() {
   [ -n "$KIND" ] || return 0
   case "$KIND" in
-    service|application|generic|none) ;;
-    game|tool|engine|mod|library) echo "$KIND has no pack; omit --kind" >&2; exit 1 ;;
+    service|application|tool|generic|none) ;;
+    game|engine|mod|library) echo "$KIND has no pack; omit --kind" >&2; exit 1 ;;
     *) echo "unknown kind: $KIND" >&2; exit 1 ;;
   esac
   [ "$KIND" = "none" ] && return 0

@@ -20,6 +20,8 @@ document you wrote. You never write product code. You write two files only:
 3. `docs/design/premise-check.md`
 4. `docs/design/design-record.md`
 5. Any `docs/design/adr/*.md` the tier requires.
+6. When the tool contract row is required, read `docs/design/tool-contract.md`
+   and load `tool-contract-checklist`.
 
 ## Scope
 
@@ -51,6 +53,8 @@ Choose FAIL when any of these is true. Each rule below applies only to an artifa
 7. `## Sample fit` calls the sample representative while the approach needs
    something the sample lacks, whether `## Sample fit` names the gap or is
    silent on it.
+8. A required tool contract leaves a checklist question unanswered without
+   explaining why it does not apply.
 
 Choose CONCERNS when nothing above is true but a risk remains that the owner
 should decide on. Choose PASS only when you found nothing to raise.

@@ -5,6 +5,9 @@
 
 ## Phase 5: Create Smoke Test Seed
 
+For Bevy, the Phase 3 helper creates this checklist if missing. Report its
+result from the helper and proceed to the summary.
+
 Create `tests/smoke/critical-paths.md`:
 
 ```markdown

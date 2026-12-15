@@ -105,7 +105,10 @@ Any platform with one or more FAIL checks contributes to the overall FAIL verdic
 [Verdict rules — first matching rule wins:]
 
 **FAIL** if ANY of:
-- Automated test suite ran and reported one or more test failures
+- Automated test suite ran and reported one or more test failures, or the
+  configured Custom test command returned `custom:nonzero`
+- The Bevy command failed to compile or run the suite
+  (`bevy:command-failed`)
 - The automated suite did not complete: a timeout, a compile, parse or build
   error, or no results file after the run (Phase 2 names each engine's form)
 - The build check (WAIVED path) failed: a non-zero exit, a timeout, or a Godot
@@ -115,6 +118,9 @@ Any platform with one or more FAIL checks contributes to the overall FAIL verdic
 
 **NOT ASSESSED** if ANY of:
 - The automated suite is **unconfirmed NOT RUN** — nobody has reported a result
+- The Custom command exited 0, but the log could not establish that its suite ran
+- The Bevy suite reported zero executed tests (`bevy:zero-tests`) or the
+  command exited 0 without a libtest summary (`bevy:no-count`)
 - The runner could not run (gdUnit4 103 or 104, gdUnit4 or the Unity Test
   Framework not installed), or it ran and executed zero tests
   (`No test cases found`, `testcasecount="0"`, `No automation tests matched`)

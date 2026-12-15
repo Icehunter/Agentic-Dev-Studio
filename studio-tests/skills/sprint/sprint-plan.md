@@ -271,6 +271,14 @@ Fixture defaults.
 
 ---
 
+### Case 8: Producer gate skipped in lean or solo
+
+**Fixture:** An existing QA plan and a draft sprint with `lean` or `solo` review mode.
+
+**Assertions:**
+- [ ] Skips the producer feasibility gate and completes the QA plan check
+- [ ] Explains the skip and asks the user to confirm capacity and scope at write approval
+
 ## Protocol Compliance
 
 - [ ] Shows the draft sprint before invoking PR-SPRINT or asking to write

@@ -7,6 +7,13 @@
 
 Based on the engine detected and the existing state, present a plan:
 
+For Bevy, use the `WOULD_CREATE` paths from
+`bash .claude/scripts/test-scaffold.sh bevy --dry-run`. Report any existing CI
+workflow and explain that a new CI job needs the project's native dependencies
+and runner requirements. Keep the Cargo test layout already in use.
+
+For the other engines, use this plan:
+
 ```
 ## Test Setup Plan — [Engine]
 

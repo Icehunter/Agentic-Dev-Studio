@@ -13,9 +13,9 @@
 # /smoke-check, which also decides what an unmatched exit code means.
 #
 # Usage: bash .claude/scripts/test-run.sh <engine> [options]
-#   <engine>            godot, unity, unreal or web (any case)
+#   <engine>            godot, unity, unreal, web, bevy or custom (any case)
 #   --cmd COMMAND       the test command to run, instead of project.yaml's
-#                       commands.test or the engine's default
+#                       commands.test or the engine's default (Custom requires one)
 #   --exe PATH          the editor executable (default: the one commands.test
 #                       names, for godot only when its name says godot, else
 #                       engine.path, else godot / Unity on PATH); for unreal,
@@ -70,7 +70,7 @@
 # (or npm's placeholder, "no test specified") runs nothing: web:no-test-script.
 #
 # Output: TSV, in this order (a row that cannot apply is left out).
-#   engine      <Godot|Unity|Unreal|Web>
+#   engine      <Godot|Unity|Unreal|Web|Bevy|Custom>
 #   exe         <path|->  <commands.test|engine.path|path|--exe|->
 #   command     <--cmd|commands.test|default>  <the command>
 #   import      <command> | - <skipped: why>                godot, before the tests
@@ -110,7 +110,8 @@
 # unreal:mac-unsourced, unreal:build-failed, unreal:result-fail,
 # unreal:no-tests-matched, unreal:pass, unreal:other-nonzero, web:0, web:nonzero,
 # web:pass, web:failed, web:zero-tests, web:build-failed, web:no-browser,
-# web:no-test-script.
+# web:no-test-script, custom:0, custom:nonzero, bevy:pass, bevy:failed,
+# bevy:command-failed, bevy:no-count, bevy:zero-tests.
 #
 # Exit codes: 0 the helper finished (whatever the tests did: read the rows);
 # 1 cannot read the root or write the log; 2 usage error; 3 unknown engine.
@@ -152,7 +153,9 @@ case "$(printf '%s' "$ENGINE_ARG" | tr 'A-Z' 'a-z')" in
   unity) ENGINE=unity; ENAME=Unity ;;
   unreal) ENGINE=unreal; ENAME=Unreal ;;
   web) ENGINE=web; ENAME=Web ;;
-  *) echo "test-run: '$ENGINE_ARG' is not an engine this knows (godot, unity, unreal, web)" >&2; exit 3 ;;
+  bevy) ENGINE=bevy; ENAME=Bevy ;;
+  custom) ENGINE=custom; ENAME=Custom ;;
+  *) echo "test-run: '$ENGINE_ARG' is not an engine this knows (godot, unity, unreal, web, bevy, custom)" >&2; exit 3 ;;
 esac
 case "$PLATFORM" in editmode|playmode) ;; *) usage "--platform is editmode or playmode" ;; esac
 case "$OS_ARG" in ""|windows|linux|macos) ;; *) usage "--os is windows, linux or macos" ;; esac
@@ -263,10 +266,10 @@ is_timeout() {
 ABS=$(pwd -W 2>/dev/null || pwd)
 RESULTS=""; BUILD=""; CMD=""; CMD_SRC="default"; PRE_FAIL=""; PRE_ID=""; PRE_WHY=""
 case "$ENGINE" in
-  web)
+  bevy|web)
     # The engine table's test command (.claude/engines/engines.tsv).
     if [ -f "$HERE/engine-row.awk" ] && [ -f "$HERE/../engines/engines.tsv" ]; then
-      CMD=$(awk -F'\t' -v engine=web -v col=test -f "$HERE/engine-row.awk" "$HERE/../engines/engines.tsv")
+      CMD=$(awk -F'\t' -v engine="$ENGINE" -v col=test -f "$HERE/engine-row.awk" "$HERE/../engines/engines.tsv")
     fi
     [ -n "$CMD" ] && CMD="$CMD 2>&1"
     ;;
@@ -418,11 +421,18 @@ case "$ENGINE" in
       printf 'precheck\tmacos test command\tabsent\n'
       ran_no unreal:mac-unsourced "no sourced Unreal test command on macOS and no commands.test" "no sourced Unreal test command on macOS: set commands.test"
     fi ;;
+  bevy)
+    if [ "$CMD_SRC" = default ]; then
+      [ -f Cargo.toml ] || ran_no runner-unavailable "Cargo.toml is missing" "run from the Cargo workspace root"
+      command -v cargo >/dev/null 2>&1 || ran_no runner-unavailable "cargo is missing" "Cargo was not found on PATH"
+    fi ;;
+  custom)
+    [ -n "$CMD" ] || ran_no runner-unavailable "no Custom test command" "set commands.test or pass --cmd" ;;
   web)
     [ -n "$CMD" ] || ran_no runner-unavailable "no test command (--cmd, commands.test or the engine table)" "no test command was found, so the tests could not be run here"
     [ -z "$NO_TEST_SCRIPT" ] || ran_no web:no-test-script "$NO_TEST_SCRIPT" "the project has no test script, so no test ran" ;;
 esac
-if [ -z "$EXE" ] && [ "$CMD_SRC" = default ]; then
+if [ "$ENGINE" != bevy ] && [ -z "$EXE" ] && [ "$CMD_SRC" = default ]; then
   ran_no runner-unavailable "no editor executable (commands.test, engine.path, PATH)" "the engine executable was not found, so the tests could not be run here"
 fi
 if [ "$DRY" = 1 ]; then printf 'ran\tno\tdry run\n'; exit 0; fi
@@ -628,6 +638,47 @@ case "$ENGINE" in
     elif [ "$CODE" = 0 ] && [ "$nok" -gt 0 ]; then set_rule unreal:pass "exit 0 with Result={Success} lines"
     elif [ "$CODE" != 0 ]; then set_rule unreal:other-nonzero "a non-zero exit with no Result={Fail} line and no 'no tests matched': no test ran"
     fi ;;
+  bevy)
+    IFS="$(printf '\t')" read -r summaries passed failed ignored <<EOF
+$(awk '
+  /^test result: (ok|FAILED)\. [0-9]+ passed; [0-9]+ failed; [0-9]+ ignored/ {
+    n++; passed += $4; failed += $6; ignored += $8
+  }
+  END { printf "%d\t%d\t%d\t%d\n", n, passed, failed, ignored }
+' "$LOG")
+EOF
+    if [ "$summaries" = 0 ]; then
+      printf 'zero_tests\tunknown\tno libtest summary found\ntests\t-\tnot reported\n'
+    else
+      if [ "$((passed + failed))" = 0 ]; then
+        printf 'zero_tests\tyes\tlibtest reported zero executed tests\n'
+      else
+        printf 'zero_tests\tno\t-\n'
+      fi
+      printf 'tests\ttotal=%d passed=%d failed=%d ignored=%d\n' "$((passed + failed))" "$passed" "$failed" "$ignored"
+    fi
+    if [ "$failed" -gt 0 ]; then
+      list_failed '^test .* \.\.\. FAILED' "$LOG"
+      set_rule bevy:failed "libtest reported $failed failed tests"
+    elif [ "$CODE" = 126 ] || [ "$CODE" = 127 ]; then
+      set_rule runner-unavailable "the test command did not start (command not found or not executable)"
+    elif [ "$CODE" != 0 ]; then
+      set_rule bevy:command-failed "Cargo command exited $CODE without a failed-test summary; see the log"
+    elif [ "$summaries" = 0 ]; then
+      set_rule bevy:no-count "exit 0 without a libtest summary"
+    elif [ "$passed" = 0 ]; then
+      set_rule bevy:zero-tests "no tests ran"
+    else
+      set_rule bevy:pass "exit 0 with $passed passing tests"
+    fi ;;
+  custom)
+    printf 'zero_tests\tunknown\tCustom test result is read by exit code only\n'
+    printf 'tests\t-\tno test count parser for Custom\n'
+    case "$CODE" in
+      0) set_rule custom:0 "the test command exited 0; verify that tests ran using the log" ;;
+      126|127) set_rule runner-unavailable "the test command did not start (command not found or not executable)" ;;
+      *) set_rule custom:nonzero "the test command exited $CODE" ;;
+    esac ;;
   web)
     if [ -z "$WEB_RUNNERS" ]; then
       printf 'zero_tests\tunknown\tthe web test command is read by its exit code only\n'

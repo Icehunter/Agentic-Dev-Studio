@@ -174,6 +174,10 @@ a `data/` segment — for items, `Assets/**/items/**`, `Assets/**/Items/**` and
 and `.prefab`. Skipping this finds zero items, abilities, quests and dialogue
 on a Unity project and reports them NOT STARTED.
 
+**On Bevy**, use asset and data files as observations only. A game may build
+levels or characters in Rust systems. Check the project’s documented sources
+before deciding whether an item is implemented.
+
 **Levels / Areas / Maps:**
 - Glob `assets/**/*.tscn`, `assets/**/*.unity`, `assets/**/*.umap`
 - Glob the **code root** for scene files: `*.tscn` (Godot), `*.unity` (Unity); on Unreal, `Content/**/*.umap` instead (above). Web has no scene files: its levels are data files in a `levels/` folder under `data/` or `assets/data/`. Resolve the root per `.claude/docs/code-root-resolution.md`. **If the code root is unresolved, report `NOT ASSESSED — code root unresolved` rather than zero hits.**

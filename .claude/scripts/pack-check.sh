@@ -4,7 +4,7 @@
 # EMITS OBSERVATIONS, NOT A VERDICT (CLAUDE.md, "Helpers in .claude/scripts/").
 # One line per problem; the exit code only says whether any line was printed.
 #
-# Usage: bash .claude/scripts/pack-check.sh <service|application|generic>
+# Usage: bash .claude/scripts/pack-check.sh <service|application|tool|generic>
 #   PACK_KINDS_DIR overrides the kinds directory (default: ../kinds beside this script).
 #
 # Output: PACK: <name> OK   or   PACK: <name> PROBLEM <reason>   (one per problem)
@@ -27,8 +27,8 @@ problems=0
 problem() { printf 'PACK: %s PROBLEM %s\n' "$1" "$2"; problems=$((problems + 1)); }
 
 case "$KIND" in
-  service|application|generic) ;;
-  *) echo "usage: pack-check.sh <service|application|generic>" >&2; exit 2 ;;
+  service|application|tool|generic) ;;
+  *) echo "usage: pack-check.sh <service|application|tool|generic>" >&2; exit 2 ;;
 esac
 
 # yval <file> <key>: the raw value after "key:", comment stripped

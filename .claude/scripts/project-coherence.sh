@@ -37,7 +37,8 @@ esac
 set -u
 export LC_ALL=C
 
-ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+HERE="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(cd "$HERE/../.." && pwd)"
 if [ -n "${CLAUDE_PROJECT_DIR:-}" ] && [ -f "$CLAUDE_PROJECT_DIR/project.yaml" ]; then
   ROOT="$CLAUDE_PROJECT_DIR"
 fi
@@ -153,7 +154,7 @@ else
   fi
 fi
 
-# --- 3. Declared version vs the binary actually installed ---------------------
+# --- 3. Declared version vs the installed binary or resolved dependency ------
 PROBE=""
 case "$ENGINE_LC" in
   godot)
@@ -246,7 +247,30 @@ case "$ENGINE_LC" in
     ;;
 esac
 
-if [ -z "$PROBE" ]; then
+# Bevy is linked as a Cargo dependency. Read the lockfile without building or
+# asking Cargo to resolve dependencies. Multiple versions can occur in a
+# workspace, so none is selected without evidence about which package uses it.
+if [ "$ENGINE_LC" = bevy ]; then
+  BEVY_LOCKED=""
+  if [ -r Cargo.lock ]; then
+    BEVY_LOCKED="$(awk -f "$HERE/bevy-lock-version.awk" Cargo.lock 2>/dev/null)"
+  fi
+  case "$BEVY_LOCKED" in
+    '') skipped "declared Bevy version vs Cargo.lock — no readable resolved bevy package at the project root" ;;
+    *$'\n'*)
+      skipped "declared Bevy version vs Cargo.lock — multiple versions resolved: $(printf '%s' "$BEVY_LOCKED" | tr '\n' ' ')"
+      ;;
+    *)
+      if [ -z "$VERSION" ]; then
+        skipped "declared Bevy version vs Cargo.lock — project.yaml has no engine.version"
+      elif [[ "$BEVY_LOCKED" == "$VERSION" || ( "$VERSION" =~ ^[0-9]+\.[0-9]+$ && "$BEVY_LOCKED" == "$VERSION".* ) ]]; then
+        match "engine.version $VERSION matches Bevy $BEVY_LOCKED in Cargo.lock"
+      else
+        differs "engine.version is '$VERSION' but Cargo.lock resolves Bevy '$BEVY_LOCKED'."
+      fi
+      ;;
+  esac
+elif [ -z "$PROBE" ]; then
   if [ "$ENGINE_LC" = "unity" ]; then
     skipped "declared version vs installed binary — no Unity editor at the path in commands.test or in the Hub folder for engine.version. A probe that could not run has not established absence."
   elif [ "$ENGINE_LC" = "godot" ]; then

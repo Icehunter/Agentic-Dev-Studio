@@ -1,4 +1,4 @@
-# Claude Code Game Studios -- Complete Workflow Guide
+# Agentic Dev Studio -- Complete Workflow Guide
 
 > **How to go from zero to a shipped game using the Agent Architecture.**
 >
@@ -47,7 +47,7 @@ Before you start, make sure you have:
 ### Step 1: Clone and Open
 
 ```bash
-git clone <repo-url> my-game
+git clone https://github.com/Icehunter/Agentic-Dev-Studio.git my-game
 cd my-game
 ```
 
@@ -77,7 +77,7 @@ Start a new Claude Code session. You should see output from the
 `session-start.sh` hook:
 
 ```
-=== Claude Code Game Studios -- Session Context ===
+=== Agentic Dev Studio -- Session Context ===
 Branch: main
 Recent commits:
   abc1234 Initial commit

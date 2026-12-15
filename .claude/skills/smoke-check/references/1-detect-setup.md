@@ -20,7 +20,18 @@ Before running anything, understand the environment:
    by themselves decide the verdict -- but a smoke check run against a project
    whose declared engine is not the installed one is worth saying out loud.
 
-1. **Test framework check**: verify that **game** test files exist — not merely
+1. **Test framework check**: determine the engine using step 3 before checking
+   for files. If `project.yaml` explicitly sets `engine.name: Custom`, skip the
+   built-in framework and file-pattern checks. A configured `commands.test`
+   defines the suite and may use a different root, layout, or file format.
+   Continue to Phase 2 even if conventional test directories are absent; if
+   the command is missing, use the Custom NOT RUN path there.
+
+   For Bevy, proceed to Phase 2 even without a `tests/` directory. Cargo
+   can discover unit tests within `src/` and integration tests under
+   `tests/`. Record the observed test count from the runner.
+
+   For other engines, verify that **game** test files exist — not merely
    that `tests/` does. Check the engine's **test root** (from step 3; the table
    is in `.claude/docs/directory-structure.md` — Godot `tests/unit/` and
    `tests/integration/`, Unity `Assets/Tests/`, Unreal
@@ -65,7 +76,16 @@ Before running anything, understand the environment:
    (a `[TO BE CONFIGURED]` value means not configured). Store this for test
    command selection in Phase 2.
 
-   Then find the **editor executable** — none of the three engines installs
+   For explicit `engine.name: Custom` in `project.yaml`, skip editor lookup.
+   Report whether `commands.test` is set. Its actual execution determines
+   whether the runner is available. Check `engine.test_root` when configured
+   for coverage context, without assuming a root when it is unset.
+
+   For Bevy, skip editor lookup. Report Cargo as the runner and whether the
+   project supplies a `commands.test` override. The helper will report
+   whether the selected command could run.
+
+   For built-in editors, find the **editor executable** — none of the three engines installs
    onto `PATH` by default on Windows or macOS, so a bare `godot` that does not
    resolve says nothing about whether the engine is installed. Take the first
    that resolves (the file exists, or `command -v` finds it): the executable
@@ -92,5 +112,8 @@ Before running anything, understand the environment:
 Report findings before proceeding: "Environment: [engine]. Editor: [the
 resolved executable / not found]. Test directory:
 [found / not found]. CI configured: [yes / no]. QA plan: [path / not found]."
+For Custom, replace the editor line with whether the project test command is
+configured and name the test root only if the project sets one. For Bevy,
+report the selected Cargo command instead of an editor path.
 
 ---

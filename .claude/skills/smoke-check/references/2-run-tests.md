@@ -12,6 +12,8 @@
 - Unity: Edit Mode, then Play Mode as a second run
 - Unreal Engine: build first, commands per OS, macOS
 - Web: two halves, read apart
+- Bevy: Cargo and libtest evidence
+- Custom: project command and exit evidence
 - Unknown engine / not configured
 - Test runner not available here
 - Build check (the WAIVED path only)
@@ -185,6 +187,47 @@ cannot tell a run of zero tests from a full one, so say so in the report;
 `web:nonzero` is a FAIL.
 `web:no-test-script` (package.json has no test script, or npm's placeholder):
 `NOT ASSESSED — no tests found`.
+
+**Bevy** — run the project's configured `commands.test` through the
+timeout-aware helper. Without an override it runs `cargo test --locked`.
+
+```bash
+bash .claude/scripts/test-run.sh bevy
+```
+
+Use the helper's `rule`, `exit`, `tests`, and `log` rows:
+
+- `bevy:pass`: automated PASS. Report the observed libtest counts.
+- `bevy:failed`: automated FAIL. Report the failed tests the helper identifies.
+- `bevy:zero-tests`: NOT ASSESSED. The command ran no tests.
+- `bevy:no-count`: NOT ASSESSED. The command exited 0 without a libtest summary.
+- `bevy:command-failed` or `timeout`: automated FAIL. Cite the log to
+  distinguish a Cargo build or runner error from failed tests.
+- `runner-unavailable`: NOT RUN. Report the helper's reason and follow the
+  unconfirmed-run rule below.
+
+Continue the normal coverage and manual checks for the chosen mode.
+
+**Custom** — only when `project.yaml` explicitly sets `engine.name: Custom`.
+Use the project's configured test command via the timeout-aware helper:
+
+```bash
+bash .claude/scripts/test-run.sh custom
+```
+
+Use the helper's `rule`, `exit`, and `log` rows as evidence.
+
+- `custom:0`: the command completed with exit 0. Check the log for evidence
+  that the test suite actually ran. With that evidence, record automated
+  PASS and report counts only if the log gives them. Without it, record
+  NOT ASSESSED and report the exit separately. Continue the normal coverage
+  and manual checks for the chosen mode.
+- `custom:nonzero` or `timeout`: automated FAIL. Record the exit or timeout
+  and cite the run log.
+- Command absent or runner unavailable: automated NOT RUN, with the reason.
+  Without a confirmed result the overall verdict is NOT ASSESSED unless
+  another check fails. When the command is absent, ask the user to configure
+  `commands.test`. Custom has no built-in runner or editor fallback.
 
 **Unknown engine / not configured:**
 "Engine not configured in `project.yaml` or

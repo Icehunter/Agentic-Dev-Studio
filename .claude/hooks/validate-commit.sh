@@ -616,8 +616,8 @@ fi
 #
 # Demanding all 8 sections unconditionally would contradict
 # .claude/docs/coding-standards.md and workflow-modes.md: the required count is
-# a function of `modes.workflow` -- 8 at `full`, 5 (+ conditional Formulas) at
-# `standard`, and no GDD requirement at all at `minimal`. A jam project on the
+# a function of `modes.workflow` -- 8 core sections at `full`, 5 (+ conditional
+# Formulas) at `standard`, and no GDD requirement at all at `minimal`. A jam project on the
 # recommended `minimal` tier was being warned about six sections its own
 # configuration says it does not need, which trains the user to ignore the hook.
 # Source the config helper ONCE, ahead of every consumer below. It was
@@ -644,18 +644,20 @@ DESIGN_FILES=$(echo "$STAGED" | grep -E '^design/gdd/[^/]+\.md$' \
   | grep -vE '/(game-concept|systems-index|game-pillars|gdd-cross-review-[^/]*|gameplay-tags|fixture-swap-ledger|entity-registry|sound-bible)\.md$')
 if [ -n "$DESIGN_FILES" ]; then
     WORKFLOW="standard"
+    TUNING_KNOBS=""
     if [ "$_VC_HELPER" = 1 ]; then
         W=$(resolve_setting modes.workflow 2>/dev/null | cut -f1)
         [ -n "$W" ] && WORKFLOW="$W"
+        if [ "$WORKFLOW" = standard ]; then
+            TUNING_KNOBS=$(resolve_setting workflow_overrides.tuning_knobs 2>/dev/null | cut -f1)
+        fi
     fi
 
-    # "Detailed" (not "Detailed Rules") because the canonical heading has a
-    # documented alias, "Detailed Design" -- workflow-modes.md says not to treat
-    # one as missing when the other is present.
     case "$WORKFLOW" in
         minimal) REQUIRED="" ;;
-        full)    REQUIRED="Overview|Player Fantasy|Detailed|Formulas|Edge Cases|Dependencies|Tuning Knobs|Acceptance Criteria" ;;
-        *)       REQUIRED="Overview|Detailed|Edge Cases|Dependencies|Acceptance Criteria" ;;
+        full)    REQUIRED="Summary|Overview|Player Fantasy|Detailed Rules|Formulas|Edge Cases|Dependencies|Tuning Knobs|Acceptance Criteria" ;;
+        *)       REQUIRED="Summary|Overview|Detailed Rules|Edge Cases|Dependencies|Acceptance Criteria"
+                 [ "$TUNING_KNOBS" != true ] || REQUIRED="$REQUIRED|Tuning Knobs" ;;
     esac
 
     if [ -n "$REQUIRED" ] && [ -z "$_VC_PY" ]; then
@@ -672,13 +674,6 @@ if [ -n "$DESIGN_FILES" ]; then
         # process, so an ordinary project of about 50 GDDs would use nearly all
         # of this hook's 15s budget on the ADVISORY half alone.
         #
-        # Matching is unchanged on purpose: case-insensitive SUBSTRING anywhere
-        # in the file, exactly what `grep -qi "$section"` did. It is looser than
-        # a heading check, and tightening it here would silently change which
-        # documents warn -- a behaviour change smuggled inside a performance
-        # fix. If that wants tightening it should be its own change with its
-        # own test.
-        #
         # It reads what the commit takes, as the JSON check above does: the
         # staged copy ("I"), or the working copy for a file this command adds
         # itself ("W", git add or commit -a). Reading the working copy alone
@@ -687,9 +682,9 @@ if [ -n "$DESIGN_FILES" ]; then
                      $0 != "" { print (($0 in wt) ? "W" : "I"), $0 }' \
                      <(printf '%s\n' "$WT_FILES") <(printf '%s\n' "$DESIGN_FILES") \
           | CCGS_VC_PREFIX="$_VC_PREFIX" "$_VC_PY" -c '
-import sys, os, subprocess
+import os, re, subprocess, sys
 argv = sys.argv
-required = [x for x in argv[1].split("|") if x]
+required = argv[1].split("|")
 workflow = argv[2]
 items = [l.split("\t", 1) for l in sys.stdin.buffer.read().decode("utf-8").splitlines() if "\t" in l]
 staged = [p for mode, p in items if mode == "I"]
@@ -708,6 +703,80 @@ if staged:
             size = int(head[2])
             blobs[p] = raw[pos:pos + size]
             pos += size + 1
+
+def worktree_text(path):
+    try:
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            return fh.read()
+    except OSError:
+        return ""
+
+def categories_and_names(index):
+    columns = {}
+    systems = {}
+    for line in index.splitlines():
+        if not line.lstrip().startswith("|"):
+            columns = {}
+            continue
+        cells = [s.strip().strip("`*") for s in line.strip().strip("|").split("|")]
+        labels = [s.casefold() for s in cells]
+        if all(label in labels for label in ("system name", "category", "design doc")):
+            columns = {label: labels.index(label) for label in ("system name", "category", "design doc")}
+        elif columns and len(cells) > max(columns.values()):
+            doc = cells[columns["design doc"]]
+            link = re.search(r"\]\(([^)]+\.md)\)", doc, re.I)
+            target = link.group(1) if link else doc
+            if target.lower().endswith(".md"):
+                systems[os.path.basename(target)] = (
+                    cells[columns["category"]].casefold(), cells[columns["system name"]]
+                )
+    return systems
+
+def gdd_sections(body):
+    aliases = {"detailed design": "detailed rules", "visual/audio requirements": "visual/audio"}
+    sections = {}
+    current = None
+    fence = ""
+    in_comment = False
+    for line in body.splitlines():
+        if fence:
+            marker = re.match(r"^[ ]{0,3}(`{3,}|~{3,})(.*)$", line)
+            if marker and marker[1].startswith(fence) and not marker[2].strip():
+                fence = ""
+            continue
+        # A literal comment opener inside a code sample must not swallow
+        # headings after the sample, and commented fences must not open one.
+        visible = []
+        while line:
+            content, boundary, line = line.partition("-->" if in_comment else "<!--")
+            if not in_comment:
+                visible.append(content)
+            if boundary:
+                in_comment = not in_comment
+        line = "".join(visible)
+        marker = re.match(r"^[ ]{0,3}(`{3,}|~{3,})(.*)$", line)
+        if marker:
+            fence = marker[1]
+            continue
+        heading = re.match(r"^[ ]{0,3}(#{1,6})[ \t]+(.+)$", line)
+        if heading and len(heading[1]) <= 2:
+            title = re.sub(r"^[0-9]+[.)]?[ \t]+", "", heading[2])
+            title = re.sub(r"[ \t]+#+$", "", title.strip()).casefold()
+            current = aliases.get(title, title) if len(heading[1]) == 2 else None
+            if current is not None:
+                sections.setdefault(current, [])
+        elif current is not None:
+            sections[current].append(line)
+    return sections
+
+index_path = "design/gdd/systems-index.md"
+if argv[3] == "W":
+    index = worktree_text(index_path)
+else:
+    index = subprocess.run(["git", "show", ":" + prefix + index_path], stdout=subprocess.PIPE,
+                           stderr=subprocess.DEVNULL).stdout.decode("utf-8", "replace")
+systems = categories_and_names(index)
+
 out = []
 for mode, path in items:
     if not path.endswith(".md"):
@@ -715,24 +784,46 @@ for mode, path in items:
     if mode == "I":
         if path not in blobs:
             continue  # removed from the index: nothing of it is committed
-        data = blobs[path]
+        body = blobs[path].decode("utf-8", "replace")
     else:
         if not os.path.isfile(path):
             continue
-        try:
-            with open(path, "rb") as fh:
-                data = fh.read()
-        except OSError:
+        body = worktree_text(path)
+    sections = gdd_sections(body)
+    filename = os.path.basename(path)
+    category, _ = systems.get(filename, ("", ""))
+    needed = dict.fromkeys(required, "")
+    if category in {"gameplay", "ui", "narrative", "audio"}:
+        needed["Visual/Audio"] = " (required for category " + category + ")"
+    if category in {"gameplay", "ui"}:
+        needed["Game Feel"] = " (required for category " + category + ")"
+    for line in sections.get("dependencies", []):
+        dependency = re.sub(r"^\s*(?:[-*+]\s+)?", "", line)
+        if re.match(r"(?i)^(?:\[to be designed\]|none\b|n/a\b)", dependency):
             continue
-    body = data.decode("utf-8", "replace").lower()
-    for section in required:
-        if section.lower() not in body:
-            out.append("DESIGN: %s missing section required at workflow=%s: %s"
-                       % (path, workflow, section))
+        links = re.findall(r"\]\(([^)]+\.md)(?:#[^)]*)?\)", dependency, re.I)
+        named = any(
+            name and other != filename and re.search(r"(?<!\w)" + re.escape(name) + r"(?!\w)", dependency, re.I)
+            for other, (_, name) in systems.items()
+        )
+        linked = any(
+            os.path.basename(link) != filename
+            and (link.startswith("design/gdd/") or ("/" not in link and link in systems))
+            for link in links
+        )
+        if named or linked:
+            needed["Cross-References"] = " (required when Dependencies names another GDD)"
+            break
+    for section, reason in needed.items():
+        if section.casefold() not in sections:
+            out.append("DESIGN: %s missing section required at workflow=%s: %s%s"
+                       % (path, workflow, section, reason))
 if out:
     # Bytes, not text -- see the CRLF note in the JSON scan above.
     sys.stdout.buffer.write(("\n".join(out) + "\n").encode("utf-8"))
-' "$REQUIRED" "$WORKFLOW" > "$TMP_DESIGN" 2>/dev/null
+' "$REQUIRED" "$WORKFLOW" \
+             "$(printf '%s\n' "$WT_FILES" | grep -qxF 'design/gdd/systems-index.md' && printf W)" \
+             > "$TMP_DESIGN" 2>/dev/null
         if [ -z "$TMP_DESIGN" ]; then
             # Obligation 3 of .claude/rules/skill-authoring.md: a skipped step
             # announces itself. Silence here is indistinguishable from a GDD

@@ -18,11 +18,16 @@
 An existing project keeps its engine. Web is the default for a new project only,
 never a change to an existing one.
 
-- **`engine.name` is set** in `project.yaml`: say which engine it is and carry on
+- **`engine.name: Bevy`**: follow `references/bevy.md` and use the resolved Cargo project version.
+- **`engine.name: Custom`**: follow `references/custom.md` using the recorded paths and commands.
+- **Another `engine.name` is set** in `project.yaml`: say which engine it is and carry on
   with it, as if `/setup-engine <that engine>` had been typed. Offer no other
   engine, web included. Changing it is the user's own call, typed as
   `/setup-engine <engine>`.
-- **No engine set, but its files are on disk:** `project.godot` is Godot,
+- **No engine set, and a Cargo project has a locked Bevy dependency:** verify it
+  with the lockfile reader in `references/bevy.md`, then follow that path. A
+  Cargo manifest alone does not identify a game engine.
+- **No engine set, but other engine files are on disk:** `project.godot` is Godot,
   `ProjectSettings/ProjectVersion.txt` is Unity, a `*.uproject` is Unreal, and a
   `package.json` is Web (`references/web.md` W1 records it as it is). Say what
   you found and carry on with that engine; offer no other first.
@@ -42,8 +47,9 @@ the ones you need with `md-section.sh extract <file> "<heading>"`:
   at `minimal` (the brief is authored *after* engine setup in the minimal path), so
   do not treat a missing brief as a gap.
 
-An engine the user named, here or in the concept or brief, is the engine: go on
-with it (Section 1, Engine only). Otherwise no engine is named.
+For Web, Godot, Unity, Unreal or Bevy named by the user or in the design artifact,
+follow its named-engine path. For an existing libGDX project, follow `references/libgdx.md`. For other named
+engines with an existing project, offer `references/custom.md`. With no named engine, continue below.
 
 ### No engine named: offer web first
 
@@ -52,8 +58,8 @@ console or phone-store release, or an engine you already know."
 
 Ask with the question tool: "Which engine? Web is the quickest start: the game
 runs in any browser, and Node is the only install." Options, Web always first:
-`Web (Recommended)` / `Godot` / `Unity` / `Unreal Engine 5`. The user may also
-type "help me choose" (without the question tool, list it as option 5).
+`Web (Recommended)` / `Godot` / `Unity` / `Unreal Engine 5` / `Bevy (Rust)`.
+The user may also type "help me choose".
 
 When the concept or brief needs what web does not do (a console or phone-store
 release, a large 3D open world, photoreal 3D), Web stays first but loses
@@ -61,6 +67,7 @@ release, a large 3D open world, photoreal 3D), Web stays first but loses
 their words ("Your brief says console: Unity or Unreal fit that better").
 
 - **Web:** read `references/web.md` and follow it, as `/setup-engine web`.
+- **Bevy:** read `references/bevy.md` and follow it, as `/setup-engine bevy`.
 - **Godot, Unity or Unreal:** go on with it (Section 1, Engine only).
 - **Help me choose:** the questions below.
 

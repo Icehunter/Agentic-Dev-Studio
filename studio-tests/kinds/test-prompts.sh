@@ -44,13 +44,13 @@ has "R2 never a FAIL reason" "$REV" 'A `required=false` row, or an artifact for 
 has "R2 FAIL rules scoped" "$REV" 'Each rule below applies only to an artifact whose row is `required=true`.'
 
 # R3: rule 7 owner map covers every gate row's file
-for f in api-contract.md failure-modes.md state-flow.md ux-flow.md STATUS.md; do
+for f in api-contract.md failure-modes.md state-flow.md ux-flow.md tool-contract.md STATUS.md; do
   inrule "R3 rule 7 maps $f" "$ORCH" 7 "\`$f\`"
 done
-inrule "R3 rule 7 kind extras and STATUS.md go to the architect" "$ORCH" 7 '`api-contract.md`, `failure-modes.md`, `state-flow.md`, `ux-flow.md`, `STATUS.md`: architect.'
+inrule "R3 rule 7 kind extras and STATUS.md go to the architect" "$ORCH" 7 '`api-contract.md`, `failure-modes.md`, `state-flow.md`, `ux-flow.md`, `tool-contract.md`, `STATUS.md`: architect.'
 inrule "R3 rule 7 output-style.md" "$ORCH" 7 '`output-style.md`: optional, installed by ai-init.'
 # every glob in the gate tables has an owner in rule 7
-for t in "$K/gate.tsv" "$K/../service/gate.tsv" "$K/../application/gate.tsv"; do
+for t in "$K/gate.tsv" "$K/../service/gate.tsv" "$K/../application/gate.tsv" "$K/../tool/gate.tsv"; do
   for g in $(grep -v '^#' "$t" | cut -f3 | sed 's#^docs/design/##; s#\*\.md$#*.md#' | sort -u); do
     inrule "R3 rule 7 owns $g ($(basename "$(dirname "$t")"))" "$ORCH" 7 "\`$g\`"
   done

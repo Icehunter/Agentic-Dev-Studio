@@ -1,6 +1,6 @@
 ---
 name: setup-engine
-description: "Sets up and pins the engine version: web for a new project unless Godot, Unity or Unreal is named. Use to choose or upgrade it."
+description: "Sets up and pins the engine version: web for a new project unless Godot, Unity, Unreal, Bevy or a custom engine is named. Use to choose or upgrade it."
 argument-hint: "[engine] | [engine version] | refresh | upgrade [old-version] [new-version] | no args for guided selection"
 user-invocable: true
 allowed-tools:
@@ -32,6 +32,10 @@ allowed-tools:
   - 'Bash(yarn run build*)'
   - 'Bash(bun run build*)'
   - 'Bash(bash .claude/scripts/test-run.sh web*)'
+  - 'Bash(bash .claude/scripts/project-state.sh)'
+  - 'Bash(bash .claude/scripts/test-run.sh custom --dry-run)'
+  - 'Bash(bash .claude/scripts/test-run.sh bevy --dry-run)'
+  - 'Bash(awk -f .claude/scripts/bevy-lock-version.awk Cargo.lock)'
   - 'Bash(bash .claude/scripts/page-shot.sh *)'
 model: sonnet
 ---
@@ -67,8 +71,11 @@ Modes:
   recorded as it is. **Read `references/web.md` now and follow it**:
   it replaces Sections 3, 6, 7 and 7.5 for Web and gives the values Sections 4, 5
   and 5.5 write
+- **Bevy**: `/setup-engine bevy [version]` — use `references/bevy.md`, then stop after its verification step.
+- **libGDX**: `/setup-engine libgdx [version]` — record an existing Gradle project and assign its specialist. Follow `references/libgdx.md` and stop after its verification step.
+- **Custom**: `/setup-engine custom` — configure an existing engine project using its own paths and commands. Follow `references/custom.md` and stop after its verification step.
 - **No args**: `/setup-engine` — guided mode: an existing project keeps its engine;
-  a new one is offered web first (Section 2)
+  a new one is offered web first (Section 2). If the user names an existing unsupported engine, offer the Custom path
 - **Refresh**: `/setup-engine refresh` — update reference docs (see Section 10)
 - **Upgrade**: `/setup-engine upgrade [old-version] [new-version]` — migrate to a new engine version (see Section 11)
 
@@ -112,8 +119,7 @@ Modes:
 
 ## 9. Update Agent Instructions
 
-On Web there is no engine specialist agent: skip this section and say so
-(`references/web.md`, W7).
+For Web, follow W7 in `references/web.md` and skip the general edits below.
 
 Ask: "May I add a Version Awareness section to the engine specialist agent files?" before making any edits.
 

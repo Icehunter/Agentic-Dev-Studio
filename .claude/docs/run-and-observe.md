@@ -238,6 +238,18 @@ permitted`. That is the sandbox, not the game.
   once, outside the sandbox, since it goes to your home folder:
   `npx playwright install chromium-headless-shell`. Then take the shot again.
 
+### Bevy
+
+Launch the workspace's configured `commands.run` from its Cargo root and
+select the intended binary or scene using the project's own arguments.
+Use the game's capture command if it has one. Otherwise capture the game
+window with the available local tooling. For an in-engine capture feature,
+start from the version-matched
+[Bevy screenshot example](https://bevy.org/examples/window/screenshot/).
+Capture after the target scene has rendered and verify that the image was
+written and shows the intended state. A headless ECS run can test game logic
+and does not supply a rendered frame.
+
 ## The `Run result:` line
 
 Exactly one of three shapes, in the implementation summary:

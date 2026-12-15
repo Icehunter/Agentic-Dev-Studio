@@ -13,6 +13,13 @@
 
 After approval, create the following files:
 
+### Bevy
+
+Run `bash .claude/scripts/test-scaffold.sh bevy`. It creates any missing
+`tests/README.md`, `production/qa/evidence/.gitkeep` and
+`tests/smoke/critical-paths.md`. Use its `CREATED`, `EXISTS` and `NEEDS` rows
+in the summary. Skip the general templates below for Bevy.
+
 ### `tests/README.md`
 
 ````markdown

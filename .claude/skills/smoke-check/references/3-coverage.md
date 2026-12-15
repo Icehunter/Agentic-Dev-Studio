@@ -23,6 +23,16 @@ For each story in scope:
 3. Check the story file itself for a `Test file:` header field or a
    "Test Evidence" section
 
+For Bevy, also inspect story-linked Rust files under `src/` for in-source
+unit tests and the configured `engine.test_root` or Cargo's `tests/` for
+integration tests. Require a test whose scope matches the story. Use the Cargo
+runner's output for suite counts.
+
+For explicit Custom projects, replace step 2's default directories with any
+test paths named in the QA plan or story and the configured `engine.test_root`
+when present. Count a test file only if it matches the story's scope. The test
+command's exit status alone does not establish per-story coverage.
+
 Assign a coverage status to each story:
 
 | Status | Meaning |

@@ -18,7 +18,7 @@
 #               reports/ and Saved/Logs/ named *.xml, *.log or *.txt, sorted by
 #               path: pass the files yourself when their names do not sort in
 #               run order
-#   --format F  auto (default: found per file), junit, nunit, unreal or text
+#   --format F  auto (default: found per file), junit, nunit, unreal, libtest or text
 #   --runs      also print one RUN row per file
 #   --all       also list tests with no fail and no skip (default: only tests
 #               with at least one fail or skip are listed; the rest are counted)
@@ -37,6 +37,7 @@
 #           a fail, any other word a skip and listed as `unrecognised`; id is
 #           Path={...}, else Name={...}; a result with neither is counted as
 #           no_id and kept out of the tests
+#   libtest Cargo’s default per-test rows, scoped to the harness where known
 #   text    a line with PASSED or FAILED as a whole word (Godot), or Test passed
 #           or Test failed (Unity): the id is the line without the marker, a
 #           leading ISO timestamp, ANSI colour codes, timing words like 12ms or
@@ -109,8 +110,8 @@ while [ $# -gt 0 ]; do
   esac
 done
 case "$FORMAT" in
-  auto|junit|nunit|unreal|text) ;;
-  *) echo "flaky-stats: --format takes auto, junit, nunit, unreal or text, got $FORMAT" >&2; exit 2 ;;
+  auto|junit|nunit|unreal|libtest|text) ;;
+  *) echo "flaky-stats: --format takes auto, junit, nunit, unreal, libtest or text, got $FORMAT" >&2; exit 2 ;;
 esac
 
 if [ -n "$ROOT_ARG" ]; then
@@ -164,14 +165,15 @@ printf '%s\n' "$FILES" | FORMAT="$FORMAT" SHOWRUNS="$SHOWRUNS" ALL="$ALL" awk '
   # Detect actual XML elements with the same scanner used for result parsing,
   # so comments, CDATA and quoted tag contents cannot change the format.
   # Logs without XML test markers stay on the original cheap text scan.
-  function detect(f,    l, candidate, un, result) {
-    candidate = 0; un = 0
+  function detect(f,    l, candidate, un, rust, result) {
+    candidate = 0; un = 0; rust = 0
     while ((getline l < f) > 0) {
       if (index(l, "<test-case") > 0 || index(l, "<testcase") > 0) candidate = 1
       if (index(l, "Test Completed. Result={") > 0) un = 1
+      if (l ~ /^test result: (ok|FAILED)\. [0-9]+ passed; [0-9]+ failed; [0-9]+ ignored/) rust = 1
     }
     close(f)
-    if (!candidate) return un ? "unreal" : "text"
+    if (!candidate) return un ? "unreal" : (rust ? "libtest" : "text")
     detecting = 1; detect_nu = 0; detect_ju = 0
     pend = ""; skipterm = ""
     while ((getline l < f) > 0) {
@@ -179,7 +181,7 @@ printf '%s\n' "$FILES" | FORMAT="$FORMAT" SHOWRUNS="$SHOWRUNS" ALL="$ALL" awk '
       xml_line(l)
     }
     close(f)
-    result = detect_nu ? "nunit" : (detect_ju ? "junit" : (un ? "unreal" : "text"))
+    result = detect_nu ? "nunit" : (detect_ju ? "junit" : (un ? "unreal" : (rust ? "libtest" : "text")))
     detecting = 0; pend = ""; skipterm = ""
     return result
   }
@@ -364,14 +366,39 @@ printf '%s\n' "$FILES" | FORMAT="$FORMAT" SHOWRUNS="$SHOWRUNS" ALL="$ALL" awk '
     if (kf[a] * kn[b] != kf[b] * kn[a]) return (kf[a] * kn[b] > kf[b] * kn[a])
     return ((order[a] "") < (order[b] ""))
   }
+  function libtest_line(l,    id, binary, outcome) {
+    if (l ~ /^[ \t]+Running .* \(.*\)$/) {
+      suite = trim(l)
+      sub(/^Running (unittests )?/, "", suite)
+      binary = suite
+      sub(/^.* \(/, "", binary)
+      sub(/^.*[\/\\]/, "", binary)
+      sub(/\)$/, "", binary)
+      sub(/\.exe$/, "", binary)
+      sub(/-[0-9a-f]+$/, "", binary)
+      sub(/ \(.*\)$/, "", suite)
+      suite = binary ":" suite
+    } else if (l ~ /^[ \t]+Doc-tests /) {
+      suite = trim(l)
+    }
+    if (l ~ /^running [0-9]+ tests?$/) rust_active = 1
+    if (l ~ /^test result:/) rust_active = 0
+    if (!rust_active || l !~ /^test .+ \.\.\. (ok|FAILED|ignored(, .*)?)$/) return
+    id = substr(l, 6)
+    outcome = id
+    sub(/^.* \.\.\. /, "", outcome)
+    sub(/ \.\.\. (ok|FAILED|ignored(, .*)?)$/, "", id)
+    record((suite == "" ? "" : suite ":") id, outcome == "ok" ? "P" : (outcome == "FAILED" ? "F" : "S"))
+  }
   FNR >= 1 {
     if (FILENAME != curfn) {
       endfile(); curfn = FILENAME; curj = fidx[FILENAME]; cf = fmt[curj]
-      pend = ""; skipterm = ""; jopen = 0
+      pend = ""; skipterm = ""; jopen = 0; suite = ""; rust_active = 0
     }
     line = $0; sub(/\r$/, "", line)
     if (cf == "nunit" || cf == "junit") xml_line(line)
     else if (cf == "unreal") unreal_line(line)
+    else if (cf == "libtest") libtest_line(line)
     else text_line(line)
   }
   END {

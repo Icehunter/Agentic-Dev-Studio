@@ -5,7 +5,12 @@
 
 ## Phase 6: Post-Setup Summary
 
-After writing all files, report:
+For Bevy, report the local scaffold paths the helper created or found and any
+remaining Cargo setup needs. List the configured test command and the CI status
+separately. Any required CI evidence for a later stage gate is still due when
+the workspace's workflow is absent or unverified.
+
+For the other engines, report:
 
 ```
 Test infrastructure created for [engine].

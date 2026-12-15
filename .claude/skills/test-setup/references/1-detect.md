@@ -24,6 +24,10 @@
      engine-specific artifacts. These are the **test roots** in
      `.claude/docs/directory-structure.md`; tests anywhere else are never compiled
      on Unity or Unreal.
+   - For Bevy, check the root `Cargo.toml` and the workspace's existing test
+     targets. Use `bash .claude/scripts/test-scaffold.sh bevy --dry-run` to
+     check the local artifacts. An absent CI workflow alone does not make the
+     Bevy scaffold incomplete.
 
 3. **Report findings**:
    - "Engine: [engine]. Test directory: [found / not found]. CI workflow: [found / not found]."

@@ -1,7 +1,7 @@
 # Project kinds
 
 `project.kind` in `project.yaml` says what the project is. Absent means `game`.
-`service`, `application` and `generic` each have a pack in `.claude/kinds/`:
+`service`, `application`, `tool` and `generic` each have a pack in `.claude/kinds/`:
 the shared base `_software/` plus the kind's extras. `game` has no pack: it
 uses the studio as it stands.
 
@@ -48,7 +48,7 @@ record, outside the gate.
 |---|---|
 | `minimal` (default) | premise-check evidence and a decision log |
 | `standard` | adds ADRs for critical decisions |
-| `full` | adds ADRs for all decisions and the kind's contract or flow checklist |
+| `full` | adds ADRs for all decisions and the kind's contract or flow checklist, when defined |
 
 The tiers are the studio's `modes.rigor` tiers: the same three names with the
 same meaning. One thing differs, on purpose: a software kind keeps its tier in
@@ -70,6 +70,7 @@ case-insensitively and treats an unknown value as `minimal`.
 | `STATUS.md` | architect | `stage`, `rigor`, `advanced-on` |
 | `api-contract.md`, `failure-modes.md` | architect | service extras at `full` |
 | `state-flow.md`, `ux-flow.md` | architect | application extras at `full` |
+| `tool-contract.md` | architect | tool inputs, outputs, and execution behavior at `full` |
 
 ## Write scopes
 

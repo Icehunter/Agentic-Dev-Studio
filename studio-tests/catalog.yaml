@@ -302,6 +302,39 @@ skills:
     category: team
 
   # Medium, then low — skill testing first, then authoring, analysis, sprint reporting and utility skills
+  - name: doc-condense
+    spec: studio-tests/skills/review/doc-condense.md
+    last_static: ""
+    last_static_result: ""
+    last_spec: ""
+    last_spec_result: ""
+    last_category: ""
+    last_category_result: ""
+    priority: medium
+    category: review
+
+  - name: rust-verify
+    spec: studio-tests/skills/utility/rust-verify.md
+    last_static: ""
+    last_static_result: ""
+    last_spec: ""
+    last_spec_result: ""
+    last_category: ""
+    last_category_result: ""
+    priority: medium
+    category: utility
+
+  - name: progress
+    spec: studio-tests/skills/utility/progress.md
+    last_static: ""
+    last_static_result: ""
+    last_spec: ""
+    last_spec_result: ""
+    last_category: ""
+    last_category_result: ""
+    priority: medium
+    category: utility
+
   - name: skill-test
     spec: studio-tests/skills/utility/skill-test.md
     last_static: ""
@@ -1017,6 +1050,30 @@ agents:
     last_category: ""
     last_category_result: ""
     category: specialist
+
+  - name: bevy-specialist
+    spec: studio-tests/agents/engine/bevy/bevy-specialist.md
+    last_spec: ""
+    last_spec_result: ""
+    last_category: ""
+    last_category_result: ""
+    category: engine
+
+  - name: phaser-specialist
+    spec: studio-tests/agents/engine/phaser/phaser-specialist.md
+    last_spec: ""
+    last_spec_result: ""
+    last_category: ""
+    last_category_result: ""
+    category: engine
+
+  - name: libgdx-specialist
+    spec: studio-tests/agents/engine/libgdx/libgdx-specialist.md
+    last_spec: ""
+    last_spec_result: ""
+    last_category: ""
+    last_category_result: ""
+    category: engine
 
   # Engine Specialists — Godot
   - name: godot-specialist

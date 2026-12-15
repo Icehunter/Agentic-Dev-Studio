@@ -102,8 +102,8 @@ field; `/create-stories` never rewrites an existing story) before implementing."
 `NOT_FOUND` — "ADR file not found. Run `/architecture-decision`, or correct the
 story's ADR field."
 
-**Do not open the ADR.** The story's ADR Decision Summary and Implementation Notes
-are what the programmer reads instead. Compare the ADR's `version` with the story's
+**Use the story's ADR Decision Summary and Implementation Notes first.** Do not
+read the full ADR. Compare the ADR's `version` with the story's
 `ADR Version`:
 
 - equal, or the story has no `ADR Version` (written before the stamp), or both are
@@ -112,8 +112,13 @@ are what the programmer reads instead. Compare the ADR's `version` with the stor
 - they differ, or the ADR is `unversioned` but the story names a date: read
   `references/version-mismatch.md`. On a match, do not load it.
 
-Never treat an absent stamp as a stale one: unknown falls back to the story, and
-`/story-readiness` and `/code-review` are the checks that catch drift later.
+An absent stamp alone does not make the story stale. Outside the mismatch flow,
+if the embedded guidance is missing or unclear and the ADR is Accepted, use
+`bash .claude/scripts/md-section.sh extract <adr> "Decision"` and extract
+`Engine Compatibility` or `ADR Dependencies` only when needed. Summarize the
+relevant guidance inline in the brief without changing the story's stamp or
+summary. Stop if the needed decision is still unclear and explain what must
+be clarified before implementation.
 
 **The manifest.** When it exists, compare its `Manifest Version` line with the
 story's. They differ: read `references/version-mismatch.md`.
@@ -167,10 +172,14 @@ from a GDScript one, which `engine.name` cannot), plus `shader` when the story
 touches shaders or materials and `ui` for a UI story; `primary` (the generic engine
 specialist) when `code` is `unset`. Name no specialist from memory: the line is the project's
 choice. Every value `unset` and no `primary`: say "No engine specialist configured"
-and go on without one. On Web there is no engine specialist: `primary` is
-`lead-programmer`, and the engine check below goes to it, against
-`docs/engine-reference/web/`. Say so in one line ("Web: engine check by
-lead-programmer against docs/engine-reference/web/").
+and go on without one.
+
+For Web, honor the configured `code` specialist before falling back to
+`primary` (`lead-programmer`). A configured `phaser-specialist` reviews against
+`docs/engine-reference/web/phaser.md` and the Phaser version in the project's
+lockfile or installed package. The Web engine version is the bundler version.
+For the default `lead-programmer`, use `docs/engine-reference/web/`. State
+which reviewer and reference you are using.
 
 ## Phase 5: Hand out the work
 
@@ -185,7 +194,8 @@ paste whole documents into it.
      `docs/architecture/tr-registry.yaml`, the lines matching `id: <TR-ID>\s*$`.
      Its `requirement` text is the source of truth, not text quoted in the story.
   3. The ADR guidance, **inline**: the story's ADR Decision Summary and
-     Implementation Notes. Never the ADR path.
+     Implementation Notes, or the guidance recovered by targeted reads in Phase 2.
+     Never the ADR path.
   4. The control manifest's [Layer] Layer Rules, by section.
   5. `naming.*` in `project.yaml` and the `perf_budgets` line above.
   6. The test file path from the story's Test Evidence section.
@@ -221,8 +231,9 @@ the acceptance criteria and the [GDD | brief].`
 
 **Then hand the engine check to the specialist** once the programmer reports.
 Brief: check the changed files for engine-API use that is wrong or changed in
-[engine + version], against `docs/engine-reference/<engine>/`; return a list of
-file, line, problem, fix; edit nothing. A problem that breaks a criterion goes back
+the project's version, against the reference chosen in Phase 4 or
+`docs/engine-reference/<engine>/` for other engines. Return a list of
+file, line, problem, fix and leave the files unchanged. A problem that breaks a criterion goes back
 to the programmer once; the rest go in the summary.
 
 ## Phase 6: Check the result
@@ -266,6 +277,15 @@ command, the exit code and any error lines:
   `node_modules/`: `parse NOT VERIFIED — npm ci has not run`. No `smoke` script (an
   existing project, `/setup-engine web`): its `commands.smoke`, else its build,
   which shows the code compiles and nothing about the page starting.
+- **Bevy:** use the project’s `commands.smoke`, or `cargo check --all-targets
+  --locked` at the Cargo workspace root. This checks compilation. Use the actual
+  Cargo test result for test evidence and the project’s launch and capture
+  procedure for visible work.
+- **Custom:** run the project-provided `commands.smoke`, or `commands.build` if
+  smoke is unset, after checking the command and applying the client’s normal
+  execution approval. Report which check ran. If neither command is configured,
+  record parse as NOT VERIFIED. For visible changes use the project-provided
+  `commands.run` and its documented capture procedure in the next step.
 - **No engine executable:** `parse NOT VERIFIED — engine binary not available`.
   Never infer from reading the code that it parses.
 

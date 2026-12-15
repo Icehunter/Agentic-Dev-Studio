@@ -10,6 +10,7 @@ allowed-tools:
   - Write
   - Edit
   - 'Bash(ls -t *)'
+  - 'Bash(bash .claude/scripts/flaky-stats.sh *)'
   - 'Bash(bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config *)'
 model: sonnet
 ---
@@ -107,6 +108,12 @@ reads):
 - Its `result` attribute is `Passed`, `Failed`, `Inconclusive` or `Skipped`
   (`docs/engine-reference/unity/current-best-practices.md`, "Command Line");
   only `Passed` and `Failed` enter the history
+
+**Cargo/libtest logs** (including Bevy): pass the captured files in run order
+to `bash .claude/scripts/flaky-stats.sh --runs`. Use the harness-qualified test
+IDs, elapsed run count, and outcomes from the helper. Ignored tests are skipped.
+A compile failure or a run with no test results does not count as a failing
+execution of an individual test.
 
 **Plain text logs**:
 - Grep for pass/fail patterns:

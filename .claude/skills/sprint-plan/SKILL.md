@@ -120,7 +120,8 @@ smaller than the range is planned whole — never padded with invented stories.
 
 For `new`:
 
-**Generate a sprint plan** following this format and present it to the user. Do not ask to write yet — the gate phases run first and may require revisions before the file is written: the producer feasibility gate (Phase 4, spawned only in `full` review mode — skipped in `lean`/`solo`) and the QA plan check (Phase 5, all modes).
+**Generate a sprint plan** following this format and present it to the user. Do not ask to write yet — the gate phases run first and may require revisions before the file is written: the producer feasibility gate (Phase 4, spawned only in `full` review mode — skipped in `lean`/`solo`) and the QA plan check (Phase 5, all modes). In `lean` and `solo`, confirm
+capacity and scope with the user at write approval.
 
 ```markdown
 # Sprint [N] — [Start Date] to [End Date]
@@ -381,6 +382,10 @@ If [B]: add a warning block to the sprint plan document:
 ```
 
 ### Write the plan
+
+If Phase 4 was skipped in `lean` or `solo`, say the producer did not review
+feasibility and ask the user to confirm the scope fits the available capacity
+as part of the write decision.
 
 Ask: "May I write the sprint plan to `production/sprints/sprint-NNN.md` (`[N]` zero-padded to three digits) and
 `production/sprint-status.yaml`?" Ask it even when an earlier answer sounded like a yes. If yes, write both files (creating directories as

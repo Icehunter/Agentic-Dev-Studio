@@ -4,11 +4,11 @@ import json
 
 KIND_GUIDANCE = (
     "Run `bash .claude/scripts/kind-read.sh` at the project root when choosing "
-    "a workflow. For service, application, or generic projects, follow "
+    "a workflow. For service, application, tool, or generic projects, follow "
     "`.studio/kind/workflow.md` and its design gate."
 )
 GATE_COMMAND = "bash .studio/kind/gate.sh"
-KINDS = ("service", "application", "generic")
+KINDS = ("service", "application", "tool", "generic")
 
 # The kind pack's routed planner and builder bodies are shared across clients.
 ROUTING_ROLES = {
@@ -98,7 +98,7 @@ def render_kinds(source, scratch, emit):
     gate = gate[:start] + '''ROOT="${1:-.}"
 kind=$(bash "$HERE/../../.claude/scripts/kind-read.sh" "$ROOT" | sed -n 's/^KIND: //p')
 case "$kind" in
-  service|application|generic) TSV="$HERE/$kind.tsv" ;;
+  service|application|tool|generic) TSV="$HERE/$kind.tsv" ;;
   *) printf 'No software gate for project kind: %s\\n' "$kind" >&2; exit 1 ;;
 esac
 ''' + gate[end:]

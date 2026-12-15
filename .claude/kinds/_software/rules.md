@@ -1,6 +1,6 @@
 # _software pack rules
 
-Shared base for the `service`, `application` and `generic` kinds.
+Shared base for the `service`, `application`, `tool` and `generic` kinds.
 
 ## Write scope
 

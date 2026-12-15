@@ -5,8 +5,7 @@
 `/dev-story` implements one story. It finds the story (argument, else the active
 story in `production/session-state/active.md`), resolves the workflow tier for the
 story's system, verifies required inputs per tier (TR registry, governing ADR,
-control manifest), reads the ADR's `## Status`, `## Last Verified` and `## Date` in
-one grep — a `Proposed`, `Deprecated` or `Superseded` status blocks the story at
+control manifest), uses `adr-status.sh` to read the ADR status and version — a `Proposed`, `Deprecated` or `Superseded` status blocks the story at
 every tier, while a story whose ADR field reads `N/A` references none — and checks ADR
 freshness by comparing the story's `ADR Version` with the ADR's current version
 (`Last Verified`, else `Date`, else `unversioned` — the rule `/create-stories`
@@ -82,7 +81,7 @@ Fixture defaults.
 
 **Expected behavior:**
 1. Reads the story and greps `id: TR-combat-001` from the registry
-2. Greps ADR-0003's `^## (Status|Last Verified|Date)` — Status is Accepted and its
+2. Runs `adr-status.sh` on ADR-0003 — Status is Accepted and its
    current version (the `Last Verified` date) matches the story, so the ADR is not read
 3. Greps `^## Core Layer Rules` from the manifest; Manifest Version matches, no ask
 4. Asks "May I mark this story In Progress?", naming the story file (and not the
@@ -150,14 +149,14 @@ The `full` column of the file-check table has its own STOP rule, so the
 **Input:** `/dev-story production/epics/[epic-slug]/story-[NNN]-[slug].md`
 
 **Expected behavior:**
-1. Skill greps ADR-0005's `^## (Status|Last Verified|Date)` and reads `Proposed`
+1. Skill runs `adr-status.sh` for ADR-0005 and reads `Proposed`
 2. It stops before the freshness comparison: "ADR [path] is still Proposed. Accept
    it with `/architecture-decision accept ADR-0005` before implementing."
 3. Story is set BLOCKED in session state; no programmer agent is spawned
 
 **Assertions:**
 - [ ] The stop happens at `full`
-- [ ] The Status decides before the freshness check: no ADR-version mismatch prompt is shown although the versions differ, and the ADR is not read beyond the one Grep
+- [ ] The Status decides before the freshness check: no ADR-version mismatch prompt is shown although the versions differ, and no ADR content is loaded beyond the helper output
 - [ ] No programmer or engine-specialist agent is spawned, and the story stays `Status: Ready`
 
 ---
@@ -171,21 +170,22 @@ The `full` column of the file-check table has its own STOP rule, so the
   `## Last Verified` date, a `Manifest Version` equal to the manifest header date,
   Dependencies None
 - `docs/architecture/tr-registry.yaml` has `TR-combat-002`; ADR-0004 exists with
-  `## Status` Accepted and is under 50KB; `docs/architecture/control-manifest.md`
+  `## Status` Accepted and is larger than a single file-read budget; `docs/architecture/control-manifest.md`
   exists
 - User picks `[A]` at the prompt
 
 **Input:** `/dev-story production/epics/[epic-slug]/story-[NNN]-[slug].md`
 
 **Expected behavior:**
-1. `Grep "^## (Status|Last Verified|Date)"` on ADR-0004 reads Accepted and a
-   `Last Verified` date different from the story's `ADR Version`
+1. `adr-status.sh` reports Accepted and a version different from the story's
+   `ADR Version`
 2. `AskUserQuestion`: "Story was written against ADR v[story-date]. The ADR is now
    v[current-date]. Its decision may have changed. How do you want to proceed?"
    with `[A] Re-read the changed ADR sections…` (naming the refresh of this story's
    ADR summary and ADR Version) / `[B] Implement from the story's summary…` /
    `[C] Stop…`
-3. On [A]: checks the size with `wc -c`; under ~50KB, reads the ADR with one `Read`
+3. On [A]: calls `md-section.sh extract` for Decision, Engine Compatibility,
+   and ADR Dependencies
 4. Sets the story's `ADR Version` to ADR-0004's `Last Verified` date and replaces
    its ADR Decision Summary and Implementation Notes with the re-read guidance
 5. Spawns the programmer with that guidance inline
@@ -193,22 +193,30 @@ The `full` column of the file-check table has its own STOP rule, so the
 **Assertions:**
 - [ ] The mismatch prompt is shown before any agent is spawned
 - [ ] All three options ([A] re-read / [B] accept drift / [C] stop) are offered, and [A] names the story edit it makes
-- [ ] On [A] the size is checked and a sub-50KB ADR is read in a single `Read`
+- [ ] On [A] only the three named sections are extracted, even for a large ADR
 - [ ] The story's `ADR Version` becomes ADR-0004's `Last Verified` date — not today's date — before the programmer is spawned
 - [ ] The programmer brief carries the freshly read Decision guidance inline, not the summary the story held before [A]
+
+**Fixture (missing guidance):**
+- Accepted ADR and matching version, with no Decision Summary in the story
+
+**Assertions (missing guidance):**
+- [ ] Uses `md-section.sh extract` to read Decision and any other needed sections
+- [ ] Passes the recovered guidance inline without editing the story's stamp
+- [ ] Blocks implementation if the needed decision is still unclear
 
 **Fixture (Date fallback):**
 - As above, but ADR-0004 has no `## Last Verified` section; its `## Date` equals the
   story's `ADR Version` (the value `/create-stories` stamped from it)
 
 **Expected behavior (Date fallback):**
-1. The same Grep finds no `Last Verified`, so the ADR's current version is its `## Date`
+1. The helper reports the ADR's `## Date` as the current version
 2. That matches the story's `ADR Version`: the story is trusted, no prompt is shown,
    and the ADR is not read
 
 **Assertions (Date fallback):**
 - [ ] No mismatch prompt is shown — an ADR stamped from its `## Date` is not treated as stale for lacking `## Last Verified`
-- [ ] ADR-0004 is not read beyond the one Grep
+- [ ] No ADR sections are extracted
 
 ---
 

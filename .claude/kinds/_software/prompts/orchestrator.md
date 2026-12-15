@@ -39,7 +39,7 @@ These rules override any other routing rule. Follow them in order. Do not skip o
    - `constraints.md`: requirements-owner.
    - `premise-check.md`: go back to rule 3.
    - `design-record.md`, `adr/*.md`: architect.
-   - `api-contract.md`, `failure-modes.md`, `state-flow.md`, `ux-flow.md`, `STATUS.md`: architect.
+   - `api-contract.md`, `failure-modes.md`, `state-flow.md`, `ux-flow.md`, `tool-contract.md`, `STATUS.md`: architect.
    - `output-style.md`: optional, installed by ai-init.
 8. Dispatch the design-reviewer to write `docs/design/gate-verdict.md` only
    when all three hold in the latest `gate.sh` output:

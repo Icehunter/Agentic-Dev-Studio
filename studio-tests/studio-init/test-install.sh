@@ -71,6 +71,19 @@ printf 'stage: Harden\nrigor: full\n' > "$target/docs/design/STATUS.md"
 )
 printf 'Software roles and service gate passed.\n'
 
+printf 'project:\n  kind: tool\n' > "$target/project.yaml"
+for dir in .claude .agents; do
+  test -f "$target/$dir/skills/tool-contract-checklist/SKILL.md"
+  grep -q 'kind-read.sh' "$target/$dir/skills/start/SKILL.md"
+done
+printf 'stage: Design\nrigor: full\n' > "$target/docs/design/STATUS.md"
+bash "$target/.studio/kind/gate.sh" "$target" > "$scratch/gate.log"
+grep -E '^ARTIFACT: tool contract recorded.*required=true status=ABSENT' "$scratch/gate.log"
+printf '# Tool contract\n' > "$target/docs/design/tool-contract.md"
+bash "$target/.studio/kind/gate.sh" "$target" > "$scratch/gate.log"
+grep -E '^ARTIFACT: tool contract recorded.*required=true status=PRESENT' "$scratch/gate.log"
+printf 'Tool workflow and full-rigor gate passed.\n'
+
 printf '\nLocal workflow refinement.\n' >> "$target/.claude/skills/team-qa/SKILL.md"
 install --refresh-skills "$target" > "$scratch/refresh.log"
 grep -qx 'Local workflow refinement.' "$target/.claude/skills/team-qa/SKILL.md"

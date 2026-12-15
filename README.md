@@ -1,25 +1,22 @@
 <p align="center">
-  <h1 align="center">Claude Code Game Studios</h1>
+  <h1 align="center">Agentic Dev Studio</h1>
   <p align="center">
-    Describe a game. Claude Code asks a few questions, writes a one-page brief,
-    and builds a playable browser game from it.
-    <br />
-    Then you change it, grow it and finish it, one step at a time.
+    Build games, services, applications, and developer tools with Claude Code, OpenCode, or Codex.
   </p>
 </p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
-  <a href="https://code.claude.com/docs"><img src="https://img.shields.io/badge/built%20for-Claude%20Code-f5f5f5?logo=anthropic" alt="Built for Claude Code"></a>
-  <a href="https://www.buymeacoffee.com/donchitos3"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support%20this%20project-FFDD00?logo=buymeacoffee&logoColor=black" alt="Buy Me a Coffee"></a>
-  <a href="https://github.com/sponsors/Donchitos"><img src="https://img.shields.io/badge/GitHub%20Sponsors-Support%20this%20project-ea4aaa?logo=githubsponsors&logoColor=white" alt="GitHub Sponsors"></a>
 </p>
 
 ---
 
+[Set up a software project](#set-up-a-software-project) · [Make a game](#make-me-a-game)
+
 ## Make me a game
 
-Open Claude Code in a copy of this repository and say what you want:
+Open a project with the studio installed. Run `/prototype` in Claude Code,
+`@prototype` in OpenCode, or `$prototype` in Codex with your game idea:
 
 ```
 /prototype a fishing game where the rare fish only bite at dusk
@@ -86,6 +83,7 @@ clutter, not evidence.
 ## Table of Contents
 
 - [Getting Started](#getting-started)
+- [Link `studio-init` in zsh](#link-studio-init-in-zsh)
 - [Engines](#engines)
 - [Configuration](#configuration)
 - [Upgrading](#upgrading)
@@ -96,7 +94,6 @@ clutter, not evidence.
 - [Customization](#customization)
 - [Platform Support](#platform-support)
 - [Community](#community)
-- [Supporting This Project](#supporting-this-project)
 - [License](#license)
 
 ---
@@ -106,65 +103,96 @@ clutter, not evidence.
 ### Prerequisites
 
 - [Git](https://git-scm.com/)
-- [Claude Code](https://code.claude.com/docs/en/setup) — the native installer is recommended (`npm install -g @anthropic-ai/claude-code` also works, on Node.js 22+)
-- [Python 3](https://www.python.org/) — reads `project.yaml` for every skill and hook; without it every setting silently falls back to its default
+- One client of your choice — Claude Code, OpenCode, or Codex. [Client setup and hooks](tools/studio-init/README.md)
+- [Python 3.10+](https://www.python.org/) — reads `project.yaml` for every skill and hook; without it every setting silently falls back to its default
 - Bash — runs every hook; built into macOS and Linux, and on Windows it comes with [Git for Windows](https://git-scm.com/downloads/win). Without it on Windows the hooks skip themselves, and session start says their checks are off
 - **Chrome, Edge or Chromium** — `/prototype` plays and screenshots each game in it; without one, those checks say they were not assessed
 - **Recommended**: [Node.js](https://nodejs.org/) (to grow a game into a web project, for a 3D game's three.js, and for the web engine's build and tests) and [jq](https://jqlang.github.io/jq/) (for hook validation)
 
 Hooks fail gracefully if optional tools are missing — you just lose validation — with one deliberate exception: a commit that stages data JSON is blocked when there is no Python to validate it.
 
-### Setup
+### Set up a game
 
-1. **Clone or use as template**:
-   ```bash
-   git clone https://github.com/Donchitos/Claude-Code-Game-Studios.git my-game
-   cd my-game
-   ```
+1. [Set up `studio-init`](#link-studio-init-in-zsh), or use the
+   [Python or PowerShell entry point](#set-up-a-software-project).
+2. Run the installer against your game’s Git repository. For a new game,
+   create an empty Git repository first.
+3. Open that project root in your client. Run `/start` in Claude Code,
+   `@start` in OpenCode, or `$start` in Codex. With a game idea ready,
+   invoke the client’s `prototype` skill directly.
 
-2. **Open Claude Code in the project's root folder** (the one holding
-   `CLAUDE.md` and `project.yaml`) and start a session:
-   ```bash
-   claude
-   ```
-   Starting it in a subfolder such as `src/` skips the project's hooks, deny
-   rules and ask-first permission mode.
+### Link studio-init in zsh
 
-3. **Type `/prototype` and your idea**, or **run `/start`**, which asks where
-   you are (make me a game, an idea or none yet, clear design, existing work)
-   and guides you to the right workflow. No assumptions.
+Keep one checkout of Agentic Dev Studio and link its zsh entry point. Use
+the path to your existing checkout if you already have one. Otherwise,
+clone into the directory you want to keep:
 
-   Other ways in:
-   - `/next-step` — names the one next step wherever you are
-   - `/brainstorm` — explore game ideas from scratch
-   - `/setup-engine godot 4.7` — configure an engine if you already know you want one
-   - `/project-stage-detect` — analyze an existing project
+```zsh
+mkdir -p "$HOME/src"
+git clone https://github.com/Icehunter/Agentic-Dev-Studio.git "$HOME/src/Agentic-Dev-Studio"
+```
 
-### Use the studio from OpenCode or Codex
+Link the script once:
 
-Install from a checkout of this template into an existing Git project. This
-also installs Claude Code's native studio files. Preview the install with
-`--dry-run`.
+```zsh
+mkdir -p "$HOME/.config/agentic-dev-studio"
+ln -s "$HOME/src/Agentic-Dev-Studio/tools/studio-init/studio-init.zsh" \
+  "$HOME/.config/agentic-dev-studio/studio-init.zsh"
+```
+
+Add this line to `~/.zshrc`:
+
+```zsh
+source "$HOME/.config/agentic-dev-studio/studio-init.zsh"
+```
+
+Open a new shell or run `source ~/.zshrc`. The link points to a file you
+**source** to define the `studio-init` function. Pass an existing Git
+project or run it without a path to use the current Git project root.
+
+```zsh
+studio-init --dry-run "/path/to/existing project"
+studio-init "/path/to/existing project"
+```
+
+The function follows the link back to the checkout. Pull updates there
+and rerun `studio-init` in each target. Set `STUDIO_TEMPLATE` to use a
+different checkout for an install.
+
+### Set up a software project
+
+`studio-init` installs the project files for Claude Code, OpenCode, and
+Codex. You can also run the Python entry point directly:
 
 ```bash
-python3 /path/to/dev-studios/tools/studio-init/install.py /path/to/project
+python3 /path/to/Agentic-Dev-Studio/tools/studio-init/install.py /path/to/project
 ```
 
 On Windows, use PowerShell with Git for Windows and Python 3.10+:
 
 ```powershell
-& 'C:\src\dev-studios\tools\studio-init\studio-init.ps1' 'C:\src\My Game'
+& 'C:\src\Agentic-Dev-Studio\tools\studio-init\studio-init.ps1' 'C:\src\My Game'
 ```
 
-For zsh, add `source /path/to/dev-studios/tools/studio-init/studio-init.zsh`
-to your shell setup. Then run `studio-init [target-dir]` from any directory.
-Omit the target to use the current Git project root. `STUDIO_TEMPLATE`
-selects a different checkout of the template.
+Set `project.kind` in the target project’s `project.yaml`. For example:
 
-Open a client at the project root. Use `/start` in Claude Code, `@start` in
-OpenCode, or `$start` in Codex. For a software project, set `project.kind` to
-`service`, `application`, or `generic` in `project.yaml` and follow the software
-workflow in the installed instructions.
+```yaml
+project:
+  kind: tool
+```
+
+| Kind | Use it for |
+|------|------------|
+| `service` | Backend services and APIs |
+| `application` | User-facing software |
+| `tool` | CLIs, automation scripts, and data or asset pipelines |
+| `generic` | Libraries and software that need the shared workflow |
+
+Open the target project and run `/start` in Claude Code, `@start` in OpenCode,
+or `$start` in Codex. The start skill routes these projects to the installed
+software workflow. Run `/rust-verify` in a Rust project to check, test and
+lint an existing Cargo workspace offline.
+See the [project kinds guide](.claude/docs/kinds.md) for design stages and rigor.
 
 See [studio-init](tools/studio-init/README.md) for upgrades, native integration
 paths, and the checks each client runs.
@@ -177,6 +205,8 @@ paths, and the checks each client runs.
 | **Godot 4** | `Godot` | `src/` | GDScript, C# or GDExtension |
 | **Unity** | `Unity` | `Assets/` | Unity compiles only `Assets/` and `Packages/` |
 | **Unreal Engine 5** | `Unreal` | `Source/<Module>/` | C++ and Blueprints |
+| **Bevy** | `Bevy` | `src/` or workspace override | Rust and Cargo. Use `/setup-engine bevy` to record the locked engine release. |
+| **Custom** | `Custom` | Set `engine.code_root` | Use an existing engine project with its own build, test, and run commands |
 
 `/setup-engine` pins the engine version and writes its reference docs
 (`docs/engine-reference/<engine>/`). With no engine set, `/prototype` builds
@@ -184,6 +214,13 @@ in the browser first; you pick an engine after you have played the game. Each
 engine's folders and default commands come from one table,
 `.claude/engines/engines.tsv`. If your code or tests live somewhere else, set
 `engine.code_root` or `engine.test_root` in `project.yaml`.
+
+For an existing project with a proprietary or unsupported engine, run
+`/setup-engine custom`. Set the code and test roots and supply the commands your
+project already uses. Custom test results include the exit code and log. QA
+uses the log to confirm tests actually ran. For an existing libGDX Gradle
+project, `/setup-engine libgdx` uses this workflow with a libGDX specialist
+and the project’s own Gradle tasks.
 
 ## Configuration
 
@@ -247,8 +284,8 @@ CLAUDE.md                           # Master configuration
 project.yaml                        # Project settings: engine, modes, goal
 .claude/
   settings.json                     # Hooks, permissions, safety rules
-  agents/                           # 49 agent definitions (markdown + YAML frontmatter)
-  skills/                           # 75 skills, plus three old names (a subdirectory each)
+  agents/                           # agent definitions (markdown + YAML frontmatter)
+  skills/                           # workflow skills and compatibility aliases
   hooks/                            # 18 scripts (bash) — 15 event hooks, two helpers they
                                     #   source (yaml-helper.sh, update-check.sh), and one
                                     #   opt-in diagnostic you wire yourself
@@ -277,9 +314,9 @@ studio-tests/                       # QA for the skills and agents themselves �
 
 ### Testing your customizations
 
-Claude Code Game Studios is a template you are meant to edit. `studio-tests/` is how
+Agentic Dev Studio is a template you are meant to edit. `studio-tests/` is how
 you check that an edited or newly written skill still holds up — a catalog of all
-75 skills and 49 agents, per-category quality rubrics, behavioral specs, and
+skills and agents, per-category quality rubrics, behavioral specs, and
 templates for writing specs of your own.
 
 ```
@@ -346,7 +383,7 @@ C# under `Assets/Tests/` and C++ under `Source/**/Tests/`.
 
 Everything above is the light path: one brief, a game you play, one feature a
 sitting as it grows. For a team, a long project, or a person who wants the paperwork, the
-same project also has **studio mode**: 49 specialized agents in a studio
+same project also has **studio mode**: specialized agents in a studio
 hierarchy, a design document per system, architecture decisions, epics and
 sprints, phase gates, and `team-*` pipelines that coordinate several agents on
 one feature. `/next-step` suggests it once when a grown game gets big (about
@@ -356,8 +393,8 @@ nine stories or features).
 
 | Category | Count | Description |
 |----------|-------|-------------|
-| **Agents** | 49 | Specialized subagents across design, programming, art, audio, narrative, QA, and production |
-| **Skills** | 75 | Slash commands for every workflow phase (`/prototype`, `/start`, `/design-system`, `/create-epics`, `/create-stories`, `/dev-story`, `/story-done`, etc.) |
+| **Agents** | [Roster](.claude/docs/agent-roster.md) | Specialized subagents across design, programming, art, audio, narrative, QA, and production |
+| **Skills** | [Catalog](.claude/docs/skills-reference.md) | Slash commands for every workflow phase (`/prototype`, `/start`, `/design-system`, `/create-epics`, `/create-stories`, `/dev-story`, `/story-done`, etc.) |
 | **Hooks** | 15 | Automated validation on commits, pushes, asset changes, design-doc reads, writes and registries, session lifecycle, agent audit trail, and gap detection |
 | **Rules** | 14 | Path-scoped coding standards enforced when editing gameplay, engine, AI, UI, network code, scene and asset files, and more |
 | **Templates** | 62 | Document templates for GDDs, UX specs, ADRs, sprint plans, HUD design, accessibility, and more |
@@ -401,10 +438,13 @@ matches your project (a web project uses the general programmers):
 | **Godot 4** | `godot-specialist` | GDScript, Shaders, GDExtension |
 | **Unity** | `unity-specialist` | DOTS/ECS, Shaders/VFX, Addressables, UI Toolkit |
 | **Unreal Engine 5** | `unreal-specialist` | GAS, Blueprints, Replication, UMG/CommonUI |
+| **Bevy** | `bevy-specialist` | Rust ECS, rendering, and UI |
+| **Phaser on Web** | `phaser-specialist` | Scenes, game objects, loaders, and input |
+| **libGDX on Custom** | `libgdx-specialist` | Lifecycle, resource ownership, and Gradle backends |
 
 ### Slash Commands
 
-Type `/` in Claude Code to access all 75 skills (plus three old names that point to their new ones):
+Type `/` in Claude Code to browse skills and compatibility aliases:
 
 **Make a Game**
 `/prototype` `/cut`
@@ -527,29 +567,10 @@ Primary development on **Windows 10** with Git Bash. The hooks and scripts are a
 
 ## Community
 
-- **Discussions** — [GitHub Discussions](https://github.com/Donchitos/Claude-Code-Game-Studios/discussions) for questions, ideas, and showcasing what you've built
-- **Issues** — [Bug reports and feature requests](https://github.com/Donchitos/Claude-Code-Game-Studios/issues)
+- **Discussions** — [GitHub Discussions](https://github.com/Icehunter/Agentic-Dev-Studio/discussions) for questions, ideas, and showcasing what you've built
+- **Issues** — [Bug reports and feature requests](https://github.com/Icehunter/Agentic-Dev-Studio/issues)
 
 ---
-
-## Supporting This Project
-
-Claude Code Game Studios is free and open source. If it saves you time or helps you ship your game, consider supporting continued development:
-
-<p>
-  <a href="https://www.buymeacoffee.com/donchitos3"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black" alt="Buy Me a Coffee"></a>
-  &nbsp;
-  <a href="https://github.com/sponsors/Donchitos"><img src="https://img.shields.io/badge/GitHub%20Sponsors-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="GitHub Sponsors"></a>
-</p>
-
-- **[Buy Me a Coffee](https://www.buymeacoffee.com/donchitos3)** — one-time support
-- **[GitHub Sponsors](https://github.com/sponsors/Donchitos)** — recurring support through GitHub
-
-Sponsorships help fund time spent maintaining skills, adding new agents, keeping up with Claude Code and engine API changes, and responding to community issues.
-
----
-
-*Built for Claude Code. Maintained and extended — contributions welcome via [GitHub Discussions](https://github.com/Donchitos/Claude-Code-Game-Studios/discussions).*
 
 ## License
 

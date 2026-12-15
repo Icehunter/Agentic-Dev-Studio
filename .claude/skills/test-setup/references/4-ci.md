@@ -10,7 +10,15 @@
 - Godot 4
 - Unity
 - Unreal Engine
+- Bevy
 - Web
+
+### Bevy
+
+Use any existing CI configuration. If adding a job is requested separately,
+identify the pinned Rust toolchain, Cargo command, native libraries, and any
+display, audio or GPU needs of the enabled features before choosing a runner.
+A successful local test run does not verify those runner requirements.
 
 ### Godot 4
 
@@ -229,7 +237,7 @@ jobs:
 `npm test` exits non-zero when either half fails, so the job fails with it.
 GitHub's `ubuntu-latest` image has Google Chrome on the `PATH`, which is what
 `page-shot.sh --which` finds there; `.claude/` must be in the repository, as it
-is in every Claude Code Game Studios project. `test-results/` holds Playwright's traces and
+is in every Agentic Dev Studio project. `test-results/` holds Playwright's traces and
 screenshots of a failing test, and is empty when every test passed.
 
 ---

@@ -1,6 +1,6 @@
 # Available Skills (Slash Commands)
 
-75 slash commands organized by phase. Type `/` in Claude Code to access any of them.
+Skills are organized by phase. Type `/` in Claude Code to access any of them.
 
 > **Renamed in 1.3.0:** `/help` is now `/next-step`, `/settings` is now
 > `/project-settings` and `/changelog` is now `/write-changelog`, because other
@@ -14,6 +14,7 @@
 | `/start` | First-time onboarding — asks where you are, then guides you to the right workflow |
 | `/next-step` | Context-aware "what do I do next?" — reads current stage and surfaces the required next step |
 | `/project-stage-detect` | Full project audit — detect phase, identify existence gaps, recommend next steps |
+| `/progress` | Show ready and blocked design systems, stage progress, and ADR counts from the current files |
 | `/setup-engine` | Configure engine + version, detect knowledge gaps, populate version-aware reference docs |
 | `/adopt` | Brownfield format audit — checks internal structure of existing GDDs/ADRs/stories, produces migration plan |
 | `/project-settings` | View or change project config — the effective merged values, or a local override in `project.local.yaml` |
@@ -71,6 +72,7 @@
 | Command | Purpose |
 |---------|---------|
 | `/design-review` | Review a game design document for completeness and consistency |
+| `/doc-condense` | Move review history out of one approved design document while preserving its active requirements |
 | `/code-review` | Architectural code review for a file or changeset |
 | `/balance-check` | Analyze game balance data, formulas, and config — flag outliers |
 | `/content-audit` | Audit GDD-specified content counts against implemented content |
@@ -86,6 +88,7 @@
 | Command | Purpose |
 |---------|---------|
 | `/qa-plan` | Generate a QA test plan for a sprint or feature |
+| `/rust-verify` | Verify an existing Cargo workspace with locked, offline checks, tests, and Clippy |
 | `/smoke-check` | Run critical path smoke test gate before QA hand-off |
 | `/soak-test` | Generate a soak test protocol for extended play sessions |
 | `/regression-suite` | Map test coverage to GDD critical paths, identify fixed bugs without regression tests |
@@ -146,19 +149,19 @@ Coordinate multiple agents on a single feature area:
 
 ## Overlap with Claude Code's bundled skills
 
-Claude Code ships its own skills, and one name collides with Claude Code Game Studios'.
+Claude Code ships its own skills, and one name collides with Agentic Dev Studio'.
 
 | You type | You get | Use it for |
 |---------|---------|-----------|
-| `/code-review` | **Claude Code Game Studios'** — project skills take the bare name | Architectural review against this project's coding standards, SOLID, testability and the control manifest. Knows about ADRs, stories and `docs/architecture/`. |
-| `/review` | **Claude Code's bundled** review — the alias of its `/code-review`, which Claude Code Game Studios' skill shadows | Reviewing a pull request or a plain diff for correctness bugs, with no knowledge of Claude Code Game Studios' design documents or gates. |
+| `/code-review` | **Agentic Dev Studio'** — project skills take the bare name | Architectural review against this project's coding standards, SOLID, testability and the control manifest. Knows about ADRs, stories and `docs/architecture/`. |
+| `/review` | **Claude Code's bundled** review — the alias of its `/code-review`, which Agentic Dev Studio' skill shadows | Reviewing a pull request or a plain diff for correctness bugs, with no knowledge of Agentic Dev Studio' design documents or gates. |
 
-Both are useful; they answer different questions. Reach for the Claude Code Game Studios one during
+Both are useful; they answer different questions. Reach for the Agentic Dev Studio one during
 `/dev-story` and before `/story-done`, because it checks the things the gates
 later check. Reach for the bundled one when you want a general review of a diff
 that has nothing to do with a story.
 
-Claude Code Game Studios does **not** turn the bundled skills off. `disableBundledSkills` would
+Agentic Dev Studio does **not** turn the bundled skills off. `disableBundledSkills` would
 remove all of them, including `/debug`, `/security-review` and `/simplify`,
 which are worth keeping. If you want a bundled skill hidden, use
 `skillOverrides` in your own `.claude/settings.local.json` rather than disabling

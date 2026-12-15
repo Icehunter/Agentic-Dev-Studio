@@ -9,6 +9,9 @@ allowed-tools:
   - Grep
   - AskUserQuestion
   - Skill
+  - Agent
+  - 'Bash(bash .claude/scripts/kind-read.sh*)'
+  - 'Bash(bash .studio/kind/gate.sh*)'
   - 'Bash(bash .claude/scripts/project-state.sh*)'
   - 'Bash(bash .claude/scripts/set-stage.sh *)'
   - 'Bash(bash .claude/scripts/config-set.sh *)'
@@ -17,7 +20,17 @@ model: sonnet
 
 # Guided Onboarding
 
-The entry point for a new user. It assumes no game idea, no engine and no experience: it reads
+## Choose the project workflow
+
+Run `bash .claude/scripts/kind-read.sh` before the game onboarding below. If
+it reports `PACK: yes`, read `.studio/kind/workflow.md` and follow that workflow.
+Start by gathering the software project's goal and constraints. If the workflow
+file is absent, tell the user to run `studio-init` against this project and
+retry `/start`. Stop the game onboarding in either case.
+
+## Game onboarding
+
+The entry point for a new game project. It assumes no game idea, no engine and no experience: it reads
 the project, asks where the user is starting from, shows what it assumes about the project, and
 names the one next step. It never runs that step itself, except for a game the person described
 in their own words, which goes straight to `/prototype` (One-shot 1).
@@ -47,7 +60,7 @@ set, ask it.
 
 **A game already asked for.** When the message that started this skill asks for a game itself
 ("make me a game", or a description of one: "a game where you herd sheep with a dog") and the
-person did not type `/start`, ask nothing and read nothing. Say in one line that you are taking
+person did not type `/start`, ask nothing and read nothing else. Say in one line that you are taking
 them straight to the build, then start `/prototype` with the Skill tool and no arguments: it
 reads their message as their words and asks only what is missing. This is the one step this
 skill runs itself, and only because it was started for them: a typed `/start` runs its turn on
@@ -65,7 +78,7 @@ the user's answer in Phase 2.
 | `concept` | `design/gdd/game-concept.md` or `design/game-brief.md` exists |
 | `gdd_files`, `adr` | Design documents and architecture decisions on disk (they set the stage in Phase 4) |
 | `prototype`, `sprint`, `milestone`, `story` | Other existing work |
-| `origin_url` | Contains `donchitos/claude-code-game-studios`, matched case-insensitively: the clone still points at the template repo, so a push or pull request would go there. A fork under another owner is the user's own |
+| `origin_url` | Contains `icehunter/agentic-dev-studio`, its former URL `icehunter/claude-code-game-studios`, or the upstream `donchitos/claude-code-game-studios`, matched case-insensitively: the clone still points at the template repo, so a push or pull request would go there. A fork under another owner is the user's own |
 | `stage` | The stage already recorded, if any |
 
 Ignore `phase_inferred`: it guesses from file counts, and a project with code but no design
@@ -305,7 +318,7 @@ Present `minimal` as the documented floor, not a lesser mode, and name its trade
 design problems show up in code.
 
 If `origin_url` pointed at the template repo, add: "Your clone's `origin` still points at the
-Claude Code Game Studios template repo, so a push or pull request would go there. When you're ready, run
+Agentic Dev Studio template repo, so a push or pull request would go there. When you're ready, run
 `git remote rename origin template`, then `git remote add origin <your repo URL>`. `UPGRADING.md`
 pulls updates from `template`; skip its own `git remote add template` step, since that remote now
 exists." Suggest it; do not run it.

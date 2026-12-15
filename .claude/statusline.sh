@@ -41,7 +41,7 @@ else
 fi
 [ -n "$CCGS_ROOT" ] && cd "$CCGS_ROOT" 2>/dev/null || true
 
-# Claude Code Game Studios — Status Line
+# Agentic Dev Studio — Status Line
 # Receives JSON on stdin, outputs a single-line status.
 #
 # Segments: ctx% | model | production stage [| Epic > Feature > Task]
@@ -85,7 +85,7 @@ kind_reader="$cwd/.claude/scripts/kind-read.sh"
 if [ -f "$cwd/project.yaml" ] && [ -f "$kind_reader" ]; then
   kind=$(bash "$kind_reader" "$cwd" | sed -n 's/^KIND: //p')
   case "$kind" in
-    service|application|generic)
+    service|application|tool|generic)
       gate="$cwd/.studio/kind/gate.sh"
       [ -f "$gate" ] || gate="$cwd/.claude/kinds/_software/scripts/gate.sh"
       gate_status=$(bash "$gate" "$cwd" --status-only 2>/dev/null)

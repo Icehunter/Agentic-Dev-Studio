@@ -1236,7 +1236,7 @@ closing, or produces a warning and lets work continue — per test type
 > - Godot: gdunit4 coverage report (markdown export)
 > - Unity: Unity Test Framework coverage (xml export)
 > - Unreal: gcov-style coverage from clang flags
-> Claude Code Game Studios does not unify these — gate-check reads the engine-appropriate report.
+> Agentic Dev Studio does not unify these — gate-check reads the engine-appropriate report.
 
 ---
 
@@ -1290,7 +1290,7 @@ closing, or produces a warning and lets work continue — per test type
 
 **Priority chain:** `team.size` in `project.local.yaml` → `project.yaml` → the `modes.rigor` expansion (`full` → `studio`, else `individual`) → no terminal default. Locally overridable — it is a personal-experience knob, not an on-disk artifact.
 
-> **`individual` at `minimal`/`standard`, `studio` at `full`.** Claude Code Game Studios' audience is
+> **`individual` at `minimal`/`standard`, `studio` at `full`.** Agentic Dev Studio' audience is
 > overwhelmingly solo indie developers, so the two lighter rigor tiers resolve
 > `team.size` to `individual` — a `minimal` (default) or `standard` project gets one active agent
 > per role, not 15 (directors and leads included). Only `rigor: full` opts into the
@@ -1299,7 +1299,7 @@ closing, or produces a warning and lets work continue — per test type
 
 > **Different axis from `workflow`.** `workflow` controls *what docs are required.*
 > `team.size` controls *which agents exist to make them.* A solo dev on
-> `workflow: full` still doesn't need all 49 agents — they need the same coverage
+> `workflow: full` still doesn't need all agents — they need the same coverage
 > from a smaller active set.
 
 ---
@@ -1310,7 +1310,7 @@ closing, or produces a warning and lets work continue — per test type
 |-------|-----------|-------|
 | `individual` | Core 8: `producer`, `game-designer`, `gameplay-programmer`, engine-specialist (engine-driven), `technical-artist`, `sound-designer`, `qa-tester`, `writer`. **Default.** | Directors and lead-* run only on explicit invocation (e.g. via `/architecture-decision`). Specialists outside the core 8 routed through their nearest core agent. Each `team-*` skill names its own set per value, which can sit outside the core 8 (`team-release` runs `release-manager`); each skill's own `team.size` list is authoritative, and the Affected skills table below mirrors it. |
 | `small` | Core 15: directors (CD, TD, PR) + leads (LP, AD, QL, ND) + game-designer + systems-designer + engine-specialist + technical-artist + sound-designer + qa-tester + ux-designer + writer | `team-*` skills add their `small` set (below); most reach their full pipeline only at `studio`. |
-| `studio` | All 49 agents available. Engine sub-specialists (e.g. `unity-dots-specialist` separate from `unity-specialist`) routed when relevant. The adversarial review pass in `team-combat`, `team-ui` and `team-polish`. | Commercial titles, learning the full org chart, large teams with parallel work. |
+| `studio` | All agents available. Engine sub-specialists (e.g. `unity-dots-specialist` separate from `unity-specialist`) routed when relevant. The adversarial review pass in `team-combat`, `team-ui` and `team-polish`. | Commercial titles, learning the full org chart, large teams with parallel work. |
 
 ---
 
@@ -1482,7 +1482,7 @@ must tell them apart)
 
 **Priority chain:** `accessibility.target` in `project.yaml` → hardcoded default of `none`
 
-> **Default is `none`, not `standard`.** Most Claude Code Game Studios users are solo devs and jam-game
+> **Default is `none`, not `standard`.** Most Agentic Dev Studio users are solo devs and jam-game
 > makers — defaulting to `standard` would auto-spawn the accessibility specialist
 > for projects where it's overhead. `/start` does not ask about it; you set it with
 > `/project-settings`.
@@ -1686,11 +1686,11 @@ reference game's name or art would ship with a selling goal); `cut` (`sell`, `ea
 > ### PARTIALLY IMPLEMENTED
 >
 > `.claude/scripts/kind-read.sh` reads this key and reports it (`KIND`,
-> `SOURCE`, `PACK`). The pack kinds (`service`, `application`, `generic`) are
+> `SOURCE`, `PACK`). The pack kinds (`service`, `application`, `tool`, `generic`) are
 > consumed by `ai-init --kind`, which takes its value from the flag, not from
-> this file. The skill-routing behaviour in the "Affected skills" table below is
-> still unbuilt: no skill reads this setting to change what it does. `game` is
-> the default and its behaviour is unchanged.
+> this file. After a `studio-init` install, the start skill routes pack kinds
+> to the software workflow. Direct routing in the other skills below is planned.
+> `game` is the default.
 
 **Controls:** What type of project this is
 **Values:** `game` | `tool` | `engine` | `mod` | `library` | `service` | `application` | `generic`
@@ -1704,8 +1704,8 @@ reference game's name or art would ship with a selling goal); `cut` (`sell`, `ea
 
 | Value | Meaning | What's deactivated |
 |-------|---------|-------------------|
-| `game` | Default. Full Claude Code Game Studios framework applies. | Nothing |
-| `tool` | Developer tool, not a game | Skip art bible, narrative, level design, playtesting |
+| `game` | Default. Full Agentic Dev Studio framework applies. | Nothing |
+| `tool` | CLI, automation script, or pipeline | Installable pack: `.claude/kinds/tool/` |
 | `engine` | Custom engine or library underneath games | Skip game-specific concerns entirely (narrative, art, playtest) |
 | `mod` | Mod for an existing game | Skip engine setup; assume parent engine; reduce architecture scope |
 | `library` | Reusable library | Emphasize tests + API design; design docs lighter; no asset pipeline |
@@ -1713,12 +1713,12 @@ reference game's name or art would ship with a selling goal); `cut` (`sell`, `ea
 | `application` | A user-facing application, not a game | Installable pack: `.claude/kinds/application/` |
 | `generic` | Software that fits none of the other kinds | Installable pack: `.claude/kinds/generic/` |
 
-Only `service`, `application` and `generic` have packs. A value outside the
+Only `service`, `application`, `tool` and `generic` have packs. A value outside the
 eight is reported by `kind-read.sh` as `invalid(<value>)`.
 
 ---
 
-### Affected skills (NOT BUILT: design only, no skill reads `project.kind`)
+### Affected skills (planned direct routing)
 
 | Skill | game | tool | engine | mod | library |
 |-------|------|------|--------|-----|---------|
@@ -1776,7 +1776,11 @@ is **invalid** with the reason, and never falls back to the engine's folder.
 
 **Controls:** Which engine-specific specialist agents are routed to for code
 implementation, review, and architecture validation  
-**Values:** `Godot` | `Unity` | `Unreal` | `Web` (with the capital: the check is case-sensitive, so `web` reads as unset)  
+**Values:** `Godot` | `Unity` | `Unreal` | `Web` | `Bevy` | `Custom` (with the capital: the check is case-sensitive, so `web` reads as unset)
+
+For `Custom`, set `engine.code_root` and `engine.test_root` to the project’s
+existing directories and use its explicit `commands.*` entries. There are no
+built-in engine commands or specialist assignments for this value.
 **Default:** `[UNSET]` — must be configured via `/setup-engine`  
 **Set by:** `/setup-engine`; `/prototype`'s grow step (One-shot 5) writes `Web` and `engine.version` when it is unset, and never changes a set one  
 **Read by:** `dev-story`, `code-review`, `architecture-decision`, `create-architecture`, `team-combat`, `team-ui`, `team-audio`
@@ -1834,7 +1838,7 @@ implementation, review, and architecture validation
 
 **Priority chain:** `commands.*` in `project.yaml` → engine-typical default → no command available
 
-> **Why explicit:** Without this block, Claude Code Game Studios has to guess engine-typical conventions
+> **Why explicit:** Without this block, Agentic Dev Studio has to guess engine-typical conventions
 > for invoking the project. Better to be explicit per-project — covers cases where
 > projects customize their build (e.g., a Godot project using gdunit4 for tests but
 > a custom export script for builds).
@@ -2298,11 +2302,11 @@ for you only)
 ### How it checks
 
 - At most once a day, a background job asks GitHub for the latest release
-  (`api.github.com/repos/Donchitos/Claude-Code-Game-Studios/releases/latest`)
-  and stores the answer in `~/.cache/claude-code-game-studios/latest-release`
+  (`api.github.com/repos/Icehunter/Agentic-Dev-Studio/releases/latest`)
+  and stores the answer in `~/.cache/claude-code-game-studios/Icehunter/Agentic-Dev-Studio/latest-release`
   (under `$XDG_CACHE_HOME` when that is set). The file is per user and outside
   every project, so `git status` stays clean and one check covers every project
-  on the machine.
+  installed from the same template repository.
 - Session start only reads that file. It makes no network call and never waits;
   a new answer shows from the next session on.
 - Offline, or with neither `curl` nor `wget`, it stays silent. The cache keeps
@@ -2319,30 +2323,30 @@ for you only)
 
 **Controls:** Which version of the project.yaml schema this file conforms to
 **Values:** integer
-**Default:** `1` (for v1.1 of Claude Code Game Studios)
+**Default:** `1` (for v1.1 of Agentic Dev Studio)
 **Set by:** `/start`, `/adopt`
 **Read by:** All skills and hooks that parse project.yaml (for migration safety)
 
-> Lets future Claude Code Game Studios versions detect and migrate old project.yaml files. The
+> Lets future Agentic Dev Studio versions detect and migrate old project.yaml files. The
 > migration logic compares `schema_version` in the file against the current
-> Claude Code Game Studios' expected version. If newer, warn. If older, run migrations.
+> Agentic Dev Studio' expected version. If newer, warn. If older, run migrations.
 
 ---
 
 ### Migration behavior
 
-| project.yaml schema_version | Current Claude Code Game Studios expects | Behavior |
+| project.yaml schema_version | Current Agentic Dev Studio expects | Behavior |
 |----------------------------|---------------------|----------|
 | Matches expected | — | Normal operation |
 | Lower than expected | — | `/adopt` warns and offers migration; skills run with deprecation warnings |
-| Higher than expected | — | All skills warn: "This project.yaml was created by a newer Claude Code Game Studios version. Some settings may be ignored." |
+| Higher than expected | — | All skills warn: "This project.yaml was created by a newer Agentic Dev Studio version. Some settings may be ignored." |
 | Missing | — | Treated as legacy (pre-v1.1); migration prompted on next `/adopt` |
 
 ---
 
 ## framework
 
-**Controls:** Tracks which Claude Code Game Studios version created or last touched this project
+**Controls:** Tracks which Agentic Dev Studio version created or last touched this project
 **Values:** `framework.version` (semver string) + `framework.last_upgraded` (ISO date)
 **Default:** stamped in the template's `project.yaml` at each release
 **Set by:** the template; `/start` (through `set-stage.sh`), `/setup-engine` and `/gate-check` write the block into a `project.yaml` they create, and `migrate-v1-config.sh` (which `/adopt` runs) writes `framework.version` into the one it builds
@@ -2361,7 +2365,7 @@ framework:
 
 | Field | Purpose |
 |-------|---------|
-| `version` | The Claude Code Game Studios version that created the project (or was last updated to — see `UPGRADING.md`). |
+| `version` | The Agentic Dev Studio version that created the project (or was last updated to — see `UPGRADING.md`). |
 | `last_upgraded` | ISO date of the most recent template update. |
 
 ---
@@ -2376,7 +2380,7 @@ version the project came from; `UPGRADING.md` is the upgrade path.
 
 ## Migration from v1.0 → v1.1
 
-When a v1.0 Claude Code Game Studios project upgrades to v1.1, migration tooling (run via `/adopt`)
+When a v1.0 Agentic Dev Studio project upgrades to v1.1, migration tooling (run via `/adopt`)
 converts legacy files to `project.yaml`. This section specifies the intended
 behavior.
 
@@ -2524,7 +2528,7 @@ platform:
   cert_tier: none            # none | itch | steam | console
 
 engine:
-  name: "Godot"              # Godot | Unity | Unreal | Web — set by /setup-engine
+  name: "Godot"              # Godot | Unity | Unreal | Web | Bevy | Custom — set by /setup-engine
   version: "4.7"
   language: "GDScript"       # GDScript | C# | C++ | Blueprint
   rendering: "Forward+"

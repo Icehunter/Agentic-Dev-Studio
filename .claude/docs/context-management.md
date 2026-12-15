@@ -118,6 +118,7 @@ Two directories, two purposes — reach for the right one:
 Current helpers:
 
 - **`gdd-structure-check.sh`** — which of the 8 standard sections a GDD contains.
+- **`progress-board.sh`** — ready and blocked design systems, stage progress, and ADR counts from local records. Prints to stdout by default.
   Replaces a full-document read per GDD, and cannot hallucinate a missing
   section. Reports **presence only**; the caller applies the workflow tier.
 - **`review-scope.sh`** — which GDDs changed since the last cross-review, plus
