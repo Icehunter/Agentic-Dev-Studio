@@ -55,20 +55,14 @@ reads. Only proceed to L1 for the `CHANGED` set plus the GDDs named on the
 
 ### Phase 1b — Registry Pre-Load (fast baseline)
 
-Before full-reading any GDD, check for the entity registry:
-
-```
-Read path="design/registry/entities.yaml"
-```
-
-If the registry exists and has entries, use it as a **pre-built conflict
-baseline**: known entities, items, formulas, and constants with their
-authoritative values and source GDDs. In Phase 2, grep GDDs for registered
-names first — this is faster than reading all GDDs in full before knowing
-what to look for.
+Check the entity registry with `bash .claude/scripts/registry.sh list entities`.
+If it has entries, use their names and references as the conflict baseline.
+Search the in-scope GDDs for registered names. Use
+`bash .claude/scripts/registry.sh get <name>` for the exact values and source
+of matching entries before raising a conflict.
 
 If the registry is empty or absent: proceed without it. Note in the report:
-"Entity registry is empty — consistency checks rely on full GDD reads only.
+"Entity registry is empty. Consistency checks rely on the scoped GDD sections.
 Run `/consistency-check` after this review to populate the registry."
 
 ### Phase 1c — L1/L2: Section Load
@@ -88,9 +82,10 @@ is read in ranges the same way, since a whole-file Read over 40 KB is refused.
 Then, for **every in-scope system GDD**, load the sections this review actually
 consumes — **not the whole file**:
 
-```
-Grep pattern="^## (Dependencies|Detailed Rules|Detailed Design|Formulas|Tuning Knobs|Acceptance Criteria|Player Fantasy)" glob="design/gdd/*.md" output_mode="content" -A 40
-```
+List headings per GDD with `bash .claude/scripts/md-section.sh list <file>`.
+Read the Dependencies, Detailed Rules or Detailed Design, Formulas, Tuning
+Knobs, Acceptance Criteria and Player Fantasy ranges. Split long ranges into
+bounded batches and retain their evidence and citations.
 
 That list is not a guess — it is exactly the union the Parallel Execution
 contract below already enumerates: Phase 2 needs Dependencies, Detailed
@@ -104,11 +99,10 @@ checklist item ever read.
 Accept **either** `## Detailed Rules` or `## Detailed Design`; the design standard
 and the GDD template disagree on the name and they denote the same section.
 
-**Escalate to a full read of one GDD** when a scanned section cross-references
-material outside itself, or when a GDD matched **zero** sections — that GDD
-predates the template, and a zero-match there means "unstructured", not "empty".
-Never let a zero-match silently drop a system: the scan narrows the *read*, it
-never shrinks the *review set*.
+Follow a scanned cross-reference to the named source range. A GDD with
+**zero** recognized headings still belongs to the review. Report the legacy
+layout, search for rules relevant to the checklist and review the
+unstructured text in bounded ranges if needed to establish coverage.
 
 Report: "Loaded [N] system GDDs covering [M] systems. Pillars: [list]. Anti-pillars: [list]."
 

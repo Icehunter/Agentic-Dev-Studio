@@ -13,6 +13,9 @@ allowed-tools:
   - Agent
   - 'Bash(bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config *)'
   - 'Bash(bash .claude/scripts/review-scope.sh*)'
+  - 'Bash(bash .claude/scripts/md-section.sh list *)'
+  - 'Bash(bash .claude/scripts/registry.sh list entities)'
+  - 'Bash(bash .claude/scripts/registry.sh get *)'
 model: opus
 ---
 
@@ -20,7 +23,7 @@ model: opus
 
 # Review All GDDs
 
-This skill reads every system GDD simultaneously and performs two complementary
+This skill gathers relevant sections across the in-scope system GDDs for two complementary
 reviews that cannot be done per-GDD in isolation:
 
 1. **Cross-GDD Consistency** — contradictions, stale references, and ownership
@@ -75,18 +78,18 @@ Spawn both as `game-designer` sub-agents (`subagent_type: game-designer`) — GD
 consistency and design-theory review is its domain.
 
 **When spawning the Phase 2 and Phase 3 agents, always pass:**
-- The loaded GDD **content** each phase needs — **not file paths**. Paste the
-  sections; the sub-agent has its own context and cannot re-read Phase 1's
-  results, so a path forces a full re-read (and contradicts the "do not re-read"
-  rule below). Pass only the phase's slice: Phase 2 (consistency) needs each GDD's
+- The phase's cited evidence and unresolved questions, with paths, headings
+  and exact line ranges for source checks. Phase 2 (consistency) needs
   Dependencies, Detailed Design/Rules, Formulas, Tuning Knobs and Acceptance
-  Criteria; Phase 3 (design theory) needs Player Fantasy, progression/reward
-  structure and the game pillars.
-- The full entity registry contents (`design/registry/entities.yaml`) if loaded in Phase 1b (paste the registry text, not just a file path)
+  Criteria. Phase 3 (design theory) needs Player Fantasy, progression and
+  reward structure, and the game pillars.
+- Relevant entity registry entries or their identifiers and source locations,
+  when Phase 1b found a populated registry.
 - The specific checklist items assigned to that agent's phase (Phase 2 gets 2a–2f; Phase 3 gets 3a–3g)
 - The engine name and version — `engine.name` and `engine.version` from `project.yaml`, resolving each field independently (if its key is absent or empty, use `.claude/docs/technical-preferences.md`) — plus `docs/engine-reference/[engine]/VERSION.md`
 
-Do not rely on the subagent to re-read these files — it has its own context window and cannot access Phase 1 results unless they are explicitly passed in the `Agent` prompt.
+Subagents read the cited ranges for their checklist items when verifying a finding.
+A missing reference calls for a targeted search and a reported evidence gap.
 
 ---
 
@@ -138,7 +141,7 @@ see `.claude/docs/automation-modes.md`. In `autonomous` mode the
 PASS/CONCERNS/FAIL verdict is still printed and logged — only the closing
 handoff widget is skipped.
 
-1. **Read silently** — load all GDDs before presenting anything
+1. **Gather evidence** from the approved scope before presenting the analysis
 2. **Show everything** — present the full consistency and design theory analysis
    before asking for any action
 3. **Distinguish blocking from advisory** — not every issue needs to block

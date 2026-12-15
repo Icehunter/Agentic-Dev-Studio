@@ -261,3 +261,14 @@ Fixture defaults.
   art-director / technical-artist conflict are not separately tested.
 - Agent BLOCKED handling (Error Recovery Protocol: always produce a partial spec)
   is not separately tested.
+
+
+### Large source documents
+
+The chosen system has a lengthy Visual/Audio Requirements section with an
+asset requirement after line 80. Its GDD and art bible contain large sections
+on unrelated topics.
+
+- [ ] The final visual requirement is included in the proposed asset list.
+- [ ] Art bible rules are limited to the named art and asset standards ranges.
+- [ ] The GDD is not read as one file, and the named range ends at its heading boundary.

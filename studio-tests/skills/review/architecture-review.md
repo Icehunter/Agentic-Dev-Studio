@@ -77,7 +77,7 @@ Fixture defaults.
 **Expected behavior:**
 1. Freshness check prints `RECEIPT: NONE` → full review
 2. Skill counts the denominators (N_gdd, N_adr), loads the needed sections with
-   targeted Greps rather than whole files, and reports
+   bounded ranges selected from the heading map, and reports
    "Loaded [N] GDDs, [M] ADRs, engine: Godot 4.6"
 3. Skill extracts TR-IDs (reusing any existing `tr-registry.yaml` IDs) and builds the matrix
 4. Skill runs `bash .claude/scripts/adr-dep-graph.sh` and prints the recommended implementation order from its `ORDER:` row

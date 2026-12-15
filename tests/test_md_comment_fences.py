@@ -26,6 +26,37 @@ class CommentFenceTests(unittest.TestCase):
         output, _ = self.invoke('extract', '# First\n<!--\n```\n-->\n# Second\nKeep me.\n', 'First')
         self.assertEqual(output, '# First\n<!--\n```\n-->\n')
 
+    def test_bounded_extract_reaches_late_rules_without_reading_other_sections(self):
+        background = "A long unrelated history entry for this design.\n" * 1200
+        rules = [f"Rule {index}: preserve committed resources.\n" for index in range(175)]
+        body = ["### Resources\n", *rules, "Late rule: refund the entire cost.\n"]
+        document = (
+            f"# Combat\n## Background\n{background}## Detailed Design\n"
+            + "".join(body)
+            + "## Acceptance Criteria\nOnly refund half the cost.\n"
+        )
+        pages = []
+        for offset in (0, 80, 160):
+            output, unchanged = self.invoke(
+                'extract', document, '## Detailed Design',
+                '--body', '--offset', str(offset), '--limit', '80',
+            )
+            self.assertEqual(unchanged, document)
+            pages.append(output)
+        self.assertEqual("".join(pages), "".join(body))
+        self.assertNotIn("unrelated history", "".join(pages))
+        self.assertNotIn("Acceptance Criteria", pages[-1])
+        self.assertIn("Late rule", pages[-1])
+
+    def test_bounded_extract_counts_heading_unless_body_requested(self):
+        document = '# First\nOne\nTwo\n# Second\nThree\n'
+        output, _ = self.invoke('extract', document, 'First', '--limit', '1')
+        self.assertEqual(output, '# First\n')
+        output, _ = self.invoke('extract', document, 'First', '--offset', '2', '--limit', '1')
+        self.assertEqual(output, 'Two\n')
+        output, _ = self.invoke('extract', document, 'First', '--offset', '3', '--limit', '1')
+        self.assertEqual(output, '')
+
     def test_replace_preserves_the_following_section(self):
         _, updated = self.invoke('replace', '# First\n<!--\n```\n-->\n# Second\nKeep me.\n', 'First', replacement='New first section.\n')
         self.assertEqual(updated, '# First\n\nNew first section.\n\n# Second\nKeep me.\n')

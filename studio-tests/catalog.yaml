@@ -313,6 +313,17 @@ skills:
     priority: medium
     category: review
 
+  - name: board-sync
+    spec: studio-tests/skills/utility/board-sync.md
+    last_static: ""
+    last_static_result: ""
+    last_spec: ""
+    last_spec_result: ""
+    last_category: ""
+    last_category_result: ""
+    priority: medium
+    category: utility
+
   - name: rust-verify
     spec: studio-tests/skills/utility/rust-verify.md
     last_static: ""
@@ -1069,6 +1080,38 @@ agents:
 
   - name: libgdx-specialist
     spec: studio-tests/agents/engine/libgdx/libgdx-specialist.md
+    last_spec: ""
+    last_spec_result: ""
+    last_category: ""
+    last_category_result: ""
+    category: engine
+
+  - name: libgdx-ashley-specialist
+    spec: studio-tests/agents/engine/libgdx/libgdx-ashley-specialist.md
+    last_spec: ""
+    last_spec_result: ""
+    last_category: ""
+    last_category_result: ""
+    category: engine
+
+  - name: libgdx-core-specialist
+    spec: studio-tests/agents/engine/libgdx/libgdx-core-specialist.md
+    last_spec: ""
+    last_spec_result: ""
+    last_category: ""
+    last_category_result: ""
+    category: engine
+
+  - name: libgdx-graphics-specialist
+    spec: studio-tests/agents/engine/libgdx/libgdx-graphics-specialist.md
+    last_spec: ""
+    last_spec_result: ""
+    last_category: ""
+    last_category_result: ""
+    category: engine
+
+  - name: libgdx-scene2d-specialist
+    spec: studio-tests/agents/engine/libgdx/libgdx-scene2d-specialist.md
     last_spec: ""
     last_spec_result: ""
     last_category: ""

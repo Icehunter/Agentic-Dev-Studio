@@ -15,6 +15,7 @@ allowed-tools:
   - 'Bash(bash .claude/scripts/review-receipts.sh hash *)'
   - 'Bash(bash .claude/scripts/adr-dep-graph.sh*)'
   - 'Bash(bash .claude/scripts/registry.sh validate*)'
+  - 'Bash(bash .claude/scripts/md-section.sh list *)'
 model: opus
 ---
 

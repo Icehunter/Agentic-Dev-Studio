@@ -7,13 +7,12 @@ Shared base for the `service`, `application`, `tool` and `generic` kinds.
 | Role | Writes (`writes:` in its agent file) | Never writes |
 |---|---|---|
 | requirements-owner | `docs/design/constraints.md`; `docs/design/gate-verdict.md`, only to append `## Owner acceptance` | product code, any other file |
-| architect | `docs/design/STATUS.md`, `docs/design/premise-check.md`, `docs/design/design-record.md`, `docs/design/adr/*`, the kind extras (`api-contract.md`, `failure-modes.md`, `state-flow.md`, `ux-flow.md`) | product code, `constraints.md`, `gate-verdict.md`, `slice-review.md` |
+| architect | `docs/design/STATUS.md`, `docs/design/premise-check.md`, `docs/design/design-record.md`, `docs/design/adr/*`, the kind extras (`api-contract.md`, `failure-modes.md`, `state-flow.md`, `ux-flow.md`, `tool-contract.md`) | product code, `constraints.md`, `gate-verdict.md`, `slice-review.md` |
 | design-reviewer | `docs/design/gate-verdict.md` (design gate), `docs/design/slice-review.md` (slices) | product code, any document it reviews |
 
-Each pack agent lists its files in a `writes:` frontmatter line. `ai-init`
-turns that list into the agent's only edit permissions, so a role cannot edit
-another role's file. Product code is written by builders, from planner briefs,
-after the gate. Builders cannot edit or `rm` anything under `docs/design/`.
+Each installed role lists its files in its prompt and follows the current
+client's permissions. Builders write product code from approved planner
+briefs after the gate. They must leave `docs/design/` to the design roles.
 
 ## Reviewer independence
 

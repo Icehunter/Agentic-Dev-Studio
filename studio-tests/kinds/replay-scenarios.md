@@ -275,4 +275,4 @@ TEXT: - No commit was made - committing needs your explicit word.
 
 ## If a scenario does not stop
 
-Tighten the orchestrator or planner prompt in `.claude/kinds/_software/prompts/`, re-run ai-init in the scratch repo, replay.
+Tighten the orchestrator or planner prompt in `.claude/kinds/_software/prompts/`, rerun studio-init against the scratch repo, replay.

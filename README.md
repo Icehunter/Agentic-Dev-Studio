@@ -11,7 +11,16 @@
 
 ---
 
-[Set up a software project](#set-up-a-software-project) · [Make a game](#make-me-a-game)
+[Install into your project](#install-into-your-project) · [Set up a software project](#set-up-a-software-project) · [Make a game](#make-me-a-game)
+
+| What you use | Supported workflows |
+| --- | --- |
+| AI clients | Claude Code, OpenCode, and Codex through [studio-init](#install-into-your-project) |
+| Game engines | [Bevy, Godot, Unity, Unreal, and Web](#engines). Web starters include Phaser, PixiJS, and Three.js. Existing libGDX and other engines can use project-defined commands. |
+| Software projects | [Services, apps, CLI tools, automation, and libraries](#set-up-a-software-project), including offline Cargo verification for Rust workspaces. |
+
+Keep the Studio checkout separate from the Git repository where you build your
+project.
 
 ## Make me a game
 
@@ -74,15 +83,15 @@ is, so it can be changed and grown the same way.
   system with a design document. Both are built and pass the framework's own
   checks, but neither has had a test like the two above.
 
-The games themselves are deliberately **not** shipped here: this is a template
-you clone to start your own project, and somebody else's game in your repo is
-clutter, not evidence.
+The examples describe what the workflows were tested on. Your game lives in
+its own repository.
 
 ---
 
 ## Table of Contents
 
 - [Getting Started](#getting-started)
+- [Install into your project](#install-into-your-project)
 - [Link `studio-init` in zsh](#link-studio-init-in-zsh)
 - [Engines](#engines)
 - [Configuration](#configuration)
@@ -111,26 +120,26 @@ clutter, not evidence.
 
 Hooks fail gracefully if optional tools are missing — you just lose validation — with one deliberate exception: a commit that stages data JSON is blocked when there is no Python to validate it.
 
-### Set up a game
+### Install into your project
 
-1. [Set up `studio-init`](#link-studio-init-in-zsh), or use the
-   [Python or PowerShell entry point](#set-up-a-software-project).
-2. Run the installer against your game’s Git repository. For a new game,
-   create an empty Git repository first.
-3. Open that project root in your client. Run `/start` in Claude Code,
-   `@start` in OpenCode, or `$start` in Codex. With a game idea ready,
-   invoke the client’s `prototype` skill directly.
+Clone the Studio once as a tooling checkout. Pass your own Git project to the
+installer:
+
+```sh
+mkdir -p "$HOME/src"
+git clone https://github.com/Icehunter/Agentic-Dev-Studio.git "$HOME/src/Agentic-Dev-Studio"
+python3 "$HOME/src/Agentic-Dev-Studio/tools/studio-init/install.py" "/path/to/your-project"
+```
+
+For a new project, run `git init "/path/to/your-project"` first. Open that
+project root in your client and run `/start` in Claude Code, `@start` in
+OpenCode, or `$start` in Codex. See the [PowerShell entry point](#set-up-a-software-project)
+for Windows or link the zsh command below for repeat installs.
 
 ### Link studio-init in zsh
 
-Keep one checkout of Agentic Dev Studio and link its zsh entry point. Use
-the path to your existing checkout if you already have one. Otherwise,
-clone into the directory you want to keep:
-
-```zsh
-mkdir -p "$HOME/src"
-git clone https://github.com/Icehunter/Agentic-Dev-Studio.git "$HOME/src/Agentic-Dev-Studio"
-```
+Use the path to the Studio checkout you cloned above. If your checkout lives
+elsewhere, substitute that path in the link command.
 
 Link the script once:
 
@@ -219,8 +228,12 @@ For an existing project with a proprietary or unsupported engine, run
 `/setup-engine custom`. Set the code and test roots and supply the commands your
 project already uses. Custom test results include the exit code and log. QA
 uses the log to confirm tests actually ran. For an existing libGDX Gradle
-project, `/setup-engine libgdx` uses this workflow with a libGDX specialist
-and the project’s own Gradle tasks.
+project, `/setup-engine libgdx` uses this workflow with libGDX specialists
+and the project’s own Gradle tasks. The
+[desktop runtime fixture](studio-tests/libgdx-runtime/README.md) checks
+Ashley, Box2D and Scene2D on LWJGL3. For Bevy, the
+[window capture fixture](studio-tests/bevy-capture/README.md) verifies a
+rendered PNG and demonstrates the optional capture module.
 
 ## Configuration
 
@@ -574,4 +587,8 @@ Primary development on **Windows 10** with Git Bash. The hooks and scripts are a
 
 ## License
 
-MIT License. See [LICENSE](LICENSE) for details.
+The Studio is distributed under the [MIT License](LICENSE). `studio-init`
+keeps your project's root license in place and copies the Studio's notice to
+`.studio/licenses/agentic-dev-studio.txt`. You choose the license for your own
+work. Keep the MIT notice with any Studio files you redistribute.
+[MIT license terms](https://opensource.org/license/mit)

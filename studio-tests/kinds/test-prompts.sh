@@ -48,7 +48,7 @@ for f in api-contract.md failure-modes.md state-flow.md ux-flow.md tool-contract
   inrule "R3 rule 7 maps $f" "$ORCH" 7 "\`$f\`"
 done
 inrule "R3 rule 7 kind extras and STATUS.md go to the architect" "$ORCH" 7 '`api-contract.md`, `failure-modes.md`, `state-flow.md`, `ux-flow.md`, `tool-contract.md`, `STATUS.md`: architect.'
-inrule "R3 rule 7 output-style.md" "$ORCH" 7 '`output-style.md`: optional, installed by ai-init.'
+inrule "R3 rule 7 output-style.md" "$ORCH" 7 '`output-style.md`: optional, provided by the project.'
 # every glob in the gate tables has an owner in rule 7
 for t in "$K/gate.tsv" "$K/../service/gate.tsv" "$K/../application/gate.tsv" "$K/../tool/gate.tsv"; do
   for g in $(grep -v '^#' "$t" | cut -f3 | sed 's#^docs/design/##; s#\*\.md$#*.md#' | sort -u); do

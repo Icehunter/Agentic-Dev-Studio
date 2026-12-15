@@ -1,7 +1,0 @@
-name: _software
-extends: null
-agents: [architect, design-reviewer, notes-reader]
-skills: [premise-check]
-prompts: {orchestrator: prompts/orchestrator.md, planner: prompts/planner.md, builder: prompts/builder.md}
-gate: gate.tsv
-scripts: [gate.sh]

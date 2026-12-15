@@ -70,8 +70,16 @@ declares a tier except `/prototype`, which has no `model:` line, so it runs on
 the session's model. Whether the tier takes effect depends on how the skill starts
 (see the table at the top of this file).
 
-**Agent model tiers.** 30 agents use `model: inherit` and run on the session's
-model. 19 are pinned:
+## Client model settings
+
+Claude Code uses the native settings in `.claude/agents/`. Codex and OpenCode
+get generated role definitions with their own provider and session defaults.
+The installer leaves Claude's `model` and `effort` metadata out of the
+generated definitions. Set any desired model or reasoning overrides in the
+client's own configuration.
+
+**Agent model tiers in Claude Code.** Some agents inherit the current model.
+The native pins are:
 
 - **opus (3):** `creative-director`, `producer`, `technical-director`. Under an
   Opus session an `opus` pin runs on the session's exact model, `[1m]` included,
@@ -95,7 +103,7 @@ model. 19 are pinned:
 Every agent not named above is `inherit`. The `model:` line in the agent's own
 file is what runs.
 
-A pin gets that model's context window, whatever the session runs. On the
+A native Claude Code pin gets that model's context window, whatever the session runs. On the
 Anthropic API `sonnet` currently resolves to Sonnet 5.5 and `haiku` to Haiku
 5.5, both with a 1M window (Claude Code 2.1.304, 2026-10-21), so neither pin is
 smaller than a 1M session there; behind an LLM gateway a pin can resolve to an

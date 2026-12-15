@@ -4,6 +4,11 @@ Run from the root of an existing Git project or pass its path. The installer
 requires Python 3.10+ and Git. The studio workflows also use Bash and their
 [normal runtime dependencies](../../.claude/docs/setup-requirements.md).
 
+Keep this checkout separate from your target project. The installer preserves
+the target's root license and includes the Studio's MIT notice at
+`.studio/licenses/agentic-dev-studio.txt`. Keep that notice with the Studio
+files when redistributing them.
+
 ### Windows PowerShell
 
 Install [Git for Windows](https://git-scm.com/install/windows) and put
@@ -63,8 +68,6 @@ The OpenCode integration targets OpenCode 2.
 The adapted skills run startup shell commands as explicit steps, use the client's
 question and delegation tools, and read inputs from the current request.
 Use a local attachment path when a client cannot export a chat attachment.
-The separate `ai-init` tool installs an OpenCode routing setup and is independent
-of this installer.
 
 ## Upgrades
 
@@ -79,8 +82,6 @@ An unchanged rerun produces zero file changes.
 local Claude skill sources after a skill-authoring workflow.
 
 Existing project instructions outside the managed block stay in effect.
-If a project already has the standalone `ai-init` routing block, check its
-OpenCode-only rules when migrating to the shared studio.
 
 ## Hook coverage
 

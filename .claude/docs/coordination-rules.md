@@ -12,10 +12,14 @@
 5. **No Unilateral Cross-Domain Changes**: An agent must never modify files
    outside its designated directories without explicit delegation.
 6. **Read Design Docs by Section**: A brief names the sections an agent needs
-   by heading. Find a heading in a GDD, ADR or the art bible with the Grep
-   tool (`^#`, content mode) and Read that range with offset and limit; read a doc
-   whole only when the task needs all of it, and say why. `validate-read.sh`
-   refuses a whole-file read of a doc over 40 KB.
+   by heading. Use `bash .claude/scripts/md-section.sh list <file>` to get the
+   first and last line for each section. Read only the needed ranges with
+   offset and limit, or use `md-section.sh extract <file> <heading> --limit 80`
+   and add `--offset` for later batches. Split long sections into smaller
+   reads. A missing heading calls for a targeted search or a reported gap.
+   If the task needs complete review coverage, process each section once and
+   keep a compact list of evidence and unresolved references. Send paths and
+   headings in briefs so each specialist reads the evidence for their own question.
 7. **Nothing Goes Upstream**: Never file, open or comment on an issue or pull
    request in an engine, plugin or vendor repository, even when asked. Write a
    draft (`/bug-report` drafts only) and the user submits it.

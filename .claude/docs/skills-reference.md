@@ -62,6 +62,7 @@ Skills are organized by phase. Type `/` in Claude Code to access any of them.
 | `/create-stories` | Break a single epic into implementable story files |
 | `/dev-story` | Read a story and implement it — routes to the correct programmer agent |
 | `/sprint-plan` | Generate or update a sprint plan; initializes sprint-status.yaml |
+| `/board-sync` | Preview story cards locally or reconcile an approved plan with an existing GitHub Project |
 | `/sprint-status` | Fast 30-line sprint snapshot (reads sprint-status.yaml) |
 | `/story-readiness` | Validate a story is implementation-ready before pickup (READY/NEEDS WORK/BLOCKED) |
 | `/story-done` | 8-phase completion review after implementation; updates story file, surfaces next story |

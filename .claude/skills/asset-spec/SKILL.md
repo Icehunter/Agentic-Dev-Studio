@@ -12,6 +12,7 @@ allowed-tools:
   - Agent
   - AskUserQuestion
   - 'Bash(bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config *)'
+  - 'Bash(bash .claude/scripts/md-section.sh list *)'
 model: sonnet
 ---
 
@@ -51,14 +52,16 @@ ranges with offset and limit.
 - `design/gdd/systems-index.md` — extract every system listed
 - GDD asset content — do **not** full-read every GDD. The two wanted sections are
   standard headings, and named entities live in the registry:
-  ```
-  Grep pattern="## (Visual/Audio Requirements|UI Requirements)" glob="design/gdd/*.md" output_mode="content" -A 25
-  ```
+  For each in-scope GDD, list headings with
+  `bash .claude/scripts/md-section.sh list <file>`. Read the complete
+  **Visual/Audio Requirements** (or **Visual/Audio**) and **UI Requirements**
+  ranges by offset and limit. Split a long range into consecutive batches.
   For named entities (characters, enemies, buildings, items), read
   `design/registry/entities.yaml` (`entities`/`items`) if it exists and has
-  entries; otherwise grep the GDDs for named content. Full-read a GDD only when
-  its Visual/Audio section is missing or reads `[To be designed]` (Phase 1 already
-  handles that case). VFX events surface in the Visual/Audio grep context.
+  entries; otherwise search relevant GDDs for named content and read the
+  matching ranges. A missing or placeholder Visual/Audio section is a gap.
+  Search for explicit asset or VFX references elsewhere in that GDD and
+  leave unidentified needs for the Phase 1 decision.
 - `design/art/art-bible.md` — extract: any named visual categories, asset type expectations
 - `design/narrative/` — scan for any character or world entity documents if they exist (optional — not required)
 
@@ -163,7 +166,8 @@ the GDD by section: find the headings you need with the Grep tool (pattern `^#`,
 content mode) and Read those ranges with offset and limit.
 
 ### Required reads:
-- **Art bible**: Read `design/art/art-bible.md` — fail if missing:
+- **Art bible**: Locate `design/art/art-bible.md` and map its headings.
+  Apply the missing-file branch if it is absent:
   > "No art bible found. Run `/art-bible` first — asset specs are anchored to the art bible's visual rules and asset standards."
 
   **Exception — the minimal path.** If there is no art bible but
@@ -178,16 +182,29 @@ content mode) and Read those ranges with offset and limit.
   in place of the `> **Art Bible**:` line, each asset carries
   `**Brief anchor:** [the brief line applied]` in place of the **Art Bible
   Anchors** block, and no spec cites an Art Bible section or §8 tier.
-  Extract: Visual Identity Statement, Color System (semantic colors), Shape Language, Asset Standards (art bible Section 8 — dimensions, formats, polycount budgets, texture resolution tiers).
+  Read the Visual Identity Statement, Color System, Shape Language, Asset
+  Standards and Reference Direction ranges. Include format, dimension, polycount
+  and texture tiers from Asset Standards. Open any additional section only
+  when a target asset's requirements refer to it.
 
 - **Project config**: Read `performance.*` and `naming.*` from `project.yaml`; for any key absent or empty (including when `project.yaml` has no `performance` or `naming` block), fall back to `.claude/docs/technical-preferences.md`. Extract performance budgets and naming conventions.
 
 ### Source doc reads (by target type):
-- **system**: Read `design/gdd/[target-name].md`. Extract the **Visual/Audio Requirements** section. If it doesn't exist or reads `[To be designed]`:
+- **system**: Map `design/gdd/[target-name].md` with
+  `bash .claude/scripts/md-section.sh list <file>`. Read the **Visual/Audio
+  Requirements** (or **Visual/Audio**) range and related **UI Requirements**
+  by offset and limit. Search the remaining headings and lines for explicit
+  references to assets for this target. If the Visual/Audio section doesn't
+  exist or reads `[To be designed]`:
   > "The Visual/Audio section of `design/gdd/[target-name].md` is empty. Either run `/design-system [target-name]` to complete the GDD, or describe the visual needs manually."
   Use `AskUserQuestion`: `[A] Describe needs manually` / `[B] Stop — complete the GDD first`
-- **level**: Read `design/levels/[target-name].md`. Extract art requirements, asset list, VFX needs, and the art-director's production concept specs from Step 4.
-- **character** or **entity**: Read `design/narrative/characters/[target-name].md` or search `design/narrative/` and `design/assets/entity-inventory.md` for a matching entry. Extract visual description, role, and any specified distinguishing features.
+- **level**: In `design/levels/[target-name].md`, read the ranges for art
+  requirements, asset list, VFX needs and the art-director's production
+  concept specs from Step 4.
+- **character** or **entity**: In `design/narrative/characters/[target-name].md`,
+  read the appearance, role and distinguishing features ranges. If the
+  profile is elsewhere, search `design/narrative/` and
+  `design/assets/entity-inventory.md` for the matching entry only.
   - **If no source doc exists**: do not fail. Instead, use `AskUserQuestion`:
     - Prompt: "No profile found for **[name]**. Describe it briefly — a sentence or two is enough."
     - Options: `[A] Describe it now` / `[B] Skip this entity` / `[C] Stop here`
@@ -195,7 +212,8 @@ content mode) and Read those ranges with offset and limit.
 
 ### Optional reads:
 - **This target's existing spec**: if `design/assets/specs/[target-name]-assets.md` exists, read it — this is a re-run, and Phase 2 proposes only what is new or changed since (Phase 5 updates the file in place).
-- **Existing manifest**: Read `design/assets/asset-manifest.md` if it exists — extract already-specced assets for this target to avoid duplicates.
+- **Existing manifest**: Find the target's block in
+  `design/assets/asset-manifest.md` and read that range to avoid duplicates.
 - **Related specs**: Glob `design/assets/specs/*.md` — scan for assets that could be shared (e.g., a common UI element specced for one system might apply here too).
 
 ### Present context summary:
@@ -366,7 +384,7 @@ Use `AskUserQuestion`:
 
 ## Asset ID Assignment
 
-Asset IDs are assigned sequentially across the entire project — not per-context. Read the manifest before assigning IDs to find the current highest number:
+Asset IDs are assigned sequentially across the entire project — not per-context. Search the manifest's ID column before assigning IDs to find the current highest number:
 
 ```
 Grep pattern="ASSET-" path="design/assets/asset-manifest.md"

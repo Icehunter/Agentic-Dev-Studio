@@ -68,6 +68,15 @@ session's model.
 | `phaser-specialist` | Phaser on Web | Scene lifecycle, asset loading, input, and version-specific runtime patterns |
 | `libgdx-specialist` | libGDX on Custom | Lifecycle, resource ownership, rendering, input, and Gradle backend boundaries |
 
+### libGDX Sub-Specialists
+
+| Agent | Subsystem |
+| --- | --- |
+| `libgdx-scene2d-specialist` | Scene2D actors, UI, input and viewport behavior |
+| `libgdx-graphics-specialist` | Rendering, shaders and GPU resources |
+| `libgdx-ashley-specialist` | Ashley ECS and Box2D integration |
+| `libgdx-core-specialist` | Lifecycle, assets and Gradle backends |
+
 ### Unreal Engine Sub-Specialists
 
 | Agent | Subsystem | When to Use |

@@ -15,7 +15,10 @@
 #   list FILE                       every heading: level, first and last line, title
 #   status FILE [HEADING ...]       COMPLETE / EMPTY / PLACEHOLDER per section
 #                                   (every section when no HEADING is given)
-#   extract FILE HEADING [--body]   the section's lines (--body: without its heading)
+#   extract FILE HEADING [--body] [--offset N] [--limit N]
+#                                   section lines (--body omits the heading);
+#                                   offset skips N lines, limit emits at most N
+#                                   lines and never crosses into the next section
 #   replace FILE HEADING            the section's body, subsections included,
 #                                   becomes stdin; the heading stays
 #   insert-before FILE HEADING      stdin goes in just above the heading, a
@@ -84,16 +87,30 @@ esac
 FILE="$1"; shift
 [ -f "$FILE" ] && [ -r "$FILE" ] || { echo "md-section: cannot read $FILE" >&2; exit 1; }
 
-HEADS=""; BODY_ONLY=0; FIELD=""; VALUE=""; AFTER=""
+HEADS=""; BODY_ONLY=0; OFFSET=0; LIMIT=""; FIELD=""; VALUE=""; AFTER=""
 NL='
 '
 case "$CMD" in
   list) [ $# -eq 0 ] || usage "list takes only FILE" ;;
   status) for h in "$@"; do HEADS="$HEADS$h$NL"; done ;;
-  extract|replace|insert-before)
+  extract)
     [ $# -ge 1 ] || usage "$CMD needs a HEADING"
     HEADS="$1$NL"; shift
-    if [ "$CMD" = extract ] && [ "${1:-}" = "--body" ]; then BODY_ONLY=1; shift; fi
+    while [ $# -gt 0 ]; do
+      case "$1" in
+        --body) BODY_ONLY=1; shift ;;
+        --offset|--limit)
+          option="$1"
+          [ $# -ge 2 ] || usage "$option needs a line count"
+          case "$2" in ""|*[!0-9]*) usage "$option needs a line count" ;; esac
+          if [ "$option" = --offset ]; then OFFSET="$2"; else LIMIT="$2"; fi
+          shift 2 ;;
+        *) usage "unexpected argument: $1" ;;
+      esac
+    done ;;
+  replace|insert-before)
+    [ $# -ge 1 ] || usage "$CMD needs a HEADING"
+    HEADS="$1$NL"; shift
     [ $# -eq 0 ] || usage "unexpected argument: $1" ;;
   set-field)
     [ $# -ge 2 ] || usage "set-field needs FIELD and VALUE"
@@ -297,6 +314,9 @@ AWK_PROG='
     if (cmd == "extract") {
       split(ENVIRON["HEADS"], req, "\n"); i = one(req[1])
       a = hl[i] + (ENVIRON["BODY_ONLY"] == "1" ? 1 : 0); b = last_of(i)
+      a += ENVIRON["OFFSET"] + 0
+      if (ENVIRON["LIMIT"] != "" && a + ENVIRON["LIMIT"] - 1 < b)
+        b = a + ENVIRON["LIMIT"] - 1
       for (L = a; L <= b; L++) { s = raw[L]; sub(/\r$/, "", s); print s }
       exit 0
     }
@@ -358,7 +378,7 @@ AWK_PROG='
     }
   }
 '
-export CMD HEADS BODY_ONLY FIELD VALUE AFTER STDIN_FILE STATUS_FILE
+export CMD HEADS BODY_ONLY OFFSET LIMIT FIELD VALUE AFTER STDIN_FILE STATUS_FILE
 # Into the temp file for a write; straight to stdout otherwise, never through
 # /dev/stdout, which reopens a redirected stdout at offset 0 and overwrites it.
 if [ -n "$NEW" ]; then awk "$AWK_PROG" "$FILE" > "$NEW"; else awk "$AWK_PROG" "$FILE"; fi

@@ -23,12 +23,19 @@ below. This profile adopts the project's existing Gradle build and source tree.
    unset. Inspect these files as data, without starting Gradle to list tasks.
 4. Present the proposed settings and ask before editing. Keep `engine.name`
    set to `Custom`. Record confirmed version, language, paths and commands, and
-   set `specialists.code` to `libgdx-specialist` with owner approval. Preserve
-   applicable overrides and identify any obsolete settings in the proposal.
+   propose assigning `libgdx-specialist` to `specialists.code`,
+   `libgdx-scene2d-specialist` to `specialists.ui` for Scene2D work, and
+   `libgdx-graphics-specialist` to `specialists.shader`. Offer
+   `libgdx-core-specialist` under `specialists.additional` for lifecycle and
+   Gradle work. Offer `libgdx-ashley-specialist` there when Ashley or Box2D
+   is already in use. Preserve applicable overrides and identify any
+   obsolete settings in the proposal.
    In `docs/engine-reference/custom/VERSION.md`, identify the engine as libGDX
    and capture its version evidence, module layout, toolchain and backend
    commands. Link to `../libgdx/VERSION.md` for the shared reference.
 5. Follow Custom's existing project-state and test-run dry-run checks. Report
    command selection separately from build, test and launch status. Gradle
    execution, dependency or toolchain downloads, and edits to the build itself
-   require a separate request.
+   require a separate request. The studio source repository's
+   `studio-tests/libgdx-runtime` fixture provides a standalone check for the
+   local toolchain and desktop backend.

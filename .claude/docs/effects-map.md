@@ -1686,10 +1686,10 @@ reference game's name or art would ship with a selling goal); `cut` (`sell`, `ea
 > ### PARTIALLY IMPLEMENTED
 >
 > `.claude/scripts/kind-read.sh` reads this key and reports it (`KIND`,
-> `SOURCE`, `PACK`). The pack kinds (`service`, `application`, `tool`, `generic`) are
-> consumed by `ai-init --kind`, which takes its value from the flag, not from
-> this file. After a `studio-init` install, the start skill routes pack kinds
-> to the software workflow. Direct routing in the other skills below is planned.
+> `SOURCE`, `PACK`). `studio-init` installs the software packs. At runtime,
+> the start skill reads `project.kind` and routes `service`, `application`,
+> `tool` and `generic` to the software workflow. Direct routing in the other
+> skills below is planned.
 > `game` is the default.
 
 **Controls:** What type of project this is

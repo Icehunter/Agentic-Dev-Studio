@@ -50,6 +50,29 @@ class AgentRenderingTest(unittest.TestCase):
         self.assertIn("@", self.output[".opencode/agents/qa-lead.md"])
         self.assertIn("separate Git worktree", self.output[".opencode/agents/prototyper.md"])
 
+    def test_claude_model_and_effort_are_not_applied_to_generated_roles(self):
+        with TemporaryDirectory() as temp:
+            role = Path(temp) / "review-fixture.md"
+            role.write_text("""---
+name: review-fixture
+description: Reviews bounded sources.
+tools: Read, Glob, Grep
+model: opus
+effort: high
+---
+
+Report findings with citations.
+""", encoding="utf-8")
+            output = {}
+            self.render(ROOT, output.__setitem__, [role])
+            native = tomllib.loads(output[".codex/agents/review-fixture.toml"])
+            for key in ("model", "effort", "model_reasoning_effort"):
+                self.assertNotIn(key, native)
+            frontmatter = output[".opencode/agents/review-fixture.md"].split("---", 2)[1]
+            for key in ("model:", "effort:", "reasoningEffort:"):
+                self.assertNotIn(f"\n{key}", frontmatter)
+            self.assertIn("Report findings with citations.", native["developer_instructions"])
+
     def test_project_instructions_discover_workflow_and_rules(self):
         self.assertEqual(
             {name for name in self.output if name.endswith("AGENTS.md")},

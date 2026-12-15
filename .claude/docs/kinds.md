@@ -12,15 +12,6 @@ installed for Claude Code, OpenCode, and Codex. Set `project.kind` in
 `project.yaml` and follow `.studio/kind/workflow.md` from the project root.
 Run `bash .studio/kind/gate.sh` to inspect the current software gate.
 
-For the standalone OpenCode routing setup, use:
-
-```bash
-ai-init --kind service --studio-dir <this repo>
-```
-
-`ai-init` copies the pack into the target repo. Check a pack here first with
-`bash .claude/scripts/pack-check.sh <kind>`.
-
 ## Stages
 
 Concept, Design, Technical Setup, Build, Harden, Release. On a fresh repo
@@ -53,7 +44,7 @@ record, outside the gate.
 The tiers are the studio's `modes.rigor` tiers: the same three names with the
 same meaning. One thing differs, on purpose: a software kind keeps its tier in
 the target repo's `docs/design/STATUS.md` (`rigor:`), not in `project.yaml`,
-because a target repo has no `project.yaml` and no `resolve_config`. The owner
+because the software gate uses the design status record. The owner
 sets it; the architect copies it unchanged. `gate.sh` reads it
 case-insensitively and treats an unknown value as `minimal`.
 
@@ -74,37 +65,7 @@ case-insensitively and treats an unknown value as `minimal`.
 
 ## Write scopes
 
-Each pack agent file lists the files it may write in a `writes:` frontmatter
-line (space-separated paths or globs, each under `docs/design/`). `ai-init`
-turns the list into the agent's edit permissions; an agent with
-`access: design-write` and no `writes:` falls back to `docs/design/*`.
-`pack-check.sh` reports a `writes:` entry outside `docs/design/` or with `..`.
-
-## Shell permission limits
-
-`ai-init` writes OpenCode permission rules, and OpenCode matches a shell
-command with a wildcard that knows only `*` and `?`, both of which also match a
-literal `*` or `?`. It turns a backslash into `/`, compares case-sensitively,
-and does not resolve the path an `rm` names. Every shell user gets denies for
-chaining and substitution (`;`, `&`, `|`, newline, CR, tab, `$`, backticks,
-`<(`, `>`, `..`, `--output`) and for `git difftool`, `--ext-diff` and
-`--no-index`. Builders' `rm` also denies options after an operand, absolute and
-`~` operands, quotes, `[` and `{`, and the lower, UPPER and Capitalized forms of
-the protected names (and of `docs/design` when a kind is installed).
-
-What a deny cannot express, and so stays open to a builder's `rm`:
-
-- a `*` or `?` glob (`rm *.md`, `rm d?cs/design/x.md`, `rm docs/d*/x.md`)
-- a backslash inside a name (`rm d\ocs/design/x.md`, `rm .\./x`)
-- mixed case inside a word on a case-insensitive volume such as macOS APFS
-  (`rm dOcs/design/x.md`, `rm .oPencode/agents/x.md`)
-
-The edit tool is not affected: OpenCode resolves an edited path to its on-disk
-case and real path before the check. The committer's `git add` takes plain
-paths and its `git commit` takes `-m` only; it can still stage more than it was
-named with a glob pathspec (`git add *`, `git add src/*`), and
-`git commit -m x <path>` commits that path's working-tree state without
-staging it. A builder can change the code `check.sh` runs, and a commit
-runs the repo's hooks: both are by design. Accepted as limits of the wildcard
-syntax; a delete script that checks its real arguments would close the `rm`
-ones.
+Each pack agent lists its write scope in `writes:` frontmatter. The installer
+includes that scope in the generated role prompt for each client. Client
+permissions still govern access. From the Studio checkout, use
+`bash .claude/scripts/pack-check.sh <kind>` to validate these paths.

@@ -21,3 +21,12 @@ Use the project's toolchain and commands. Report Gradle compilation, automated
 tests, native launcher runs and visual checks individually. An offline Gradle
 flag does not prevent a wrapper from downloading a missing distribution before
 Gradle starts. Profile setup inspects the build without starting the wrapper.
+
+## Verified desktop baseline
+
+The studio's standalone fixture ran with libGDX 1.14.2, JDK 21, and Gradle
+9.9.2 on macOS arm64. It verified an Ashley update, a native Box2D step,
+and a Scene2D image drawn to a real LWJGL3 window. This baseline covers
+desktop rendering with audio disabled. Use the project's own tasks to verify
+its target backends, input and audio. The fixture is under
+`studio-tests/libgdx-runtime` in the studio source repository.

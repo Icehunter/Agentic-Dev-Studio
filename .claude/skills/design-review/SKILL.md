@@ -15,6 +15,7 @@ allowed-tools:
   - 'Bash(bash .claude/scripts/review-receipts.sh check *)'
   - 'Bash(bash .claude/scripts/review-receipts.sh hash *)'
   - 'Bash(bash .claude/scripts/gdd-structure-check.sh *)'
+  - 'Bash(bash .claude/scripts/md-section.sh list *)'
   - 'Bash(grep -E ''^  - name:'' design/registry/entities.yaml)'
   - 'Bash(grep -n -i -E *)'
 model: sonnet
@@ -114,7 +115,11 @@ existed and covers nothing.
   that prior pass was itself complete, and attention narrows to the flagged
   change even under an instruction to scan everything anyway.
 
-Read the target design document in full. This step needs the whole GDD: read it in ranges by its headings (found with the Grep tool: pattern `^#`, content mode), since a whole-file Read over 40 KB is refused. Read CLAUDE.md to understand project context and standards.
+Map the target GDD with `bash .claude/scripts/md-section.sh list <target>`.
+Read its Summary, Overview and Dependencies in bounded ranges to set up the
+review. Retain the heading map for Phases 2 and 3. A document with no headings
+still needs coverage: find its rules by targeted search and work through the
+unstructured content in bounded ranges. Use the applicable project standards.
 
 **For cross-document facts, prefer the registry over sibling GDDs.** If
 `design/registry/entities.yaml` exists **and lists entries for this system**,
@@ -133,12 +138,18 @@ lines), so match the path with `-B 8` context to see the owning entry, not a
 **If `design/registry/entities.yaml` does not exist, or lists no entry for this
 system** — the file ships as an empty stub, so this is the default until
 `/design-system` has populated it — fall back to reading the related GDDs the
-target doc names in its Dependencies section. Bound the read to those, not to
-everything "implied". Do not glob-read all of `design/gdd/`.
+target doc names in its Dependencies section. Start from each dependency's
+Summary or Overview. Search for the named rule or value, then read only its
+section or nearby lines. Record unresolved references and files consulted.
 
 **Dependency graph validation:** For every system listed in the Dependencies section, use Glob to check whether its GDD file exists in `design/gdd/`. Flag any that don't exist yet — these are broken references that downstream authors will hit.
 
-**Lore/narrative alignment:** If `design/gdd/game-concept.md` (or, at `rigor: minimal`, the one-page brief `design/game-brief.md`) or any file in `design/narrative/` exists, read it. Note any mechanical choices in this GDD that contradict established world rules, tone, or design pillars. Pass this context to `game-designer` in Phase 3b.
+**Lore/narrative alignment:** Read the named pillars, tone and world rules
+from `design/gdd/game-concept.md` by section, or the one-page
+`design/game-brief.md` at `rigor: minimal`. Search `design/narrative/` for
+characters, locations and lore constraints the target GDD cites and read
+the matching ranges. Note contradictions and pass their citations to
+`game-designer` in Phase 3b.
 
 **Prior review check:** Check whether `design/gdd/reviews/[doc-name]-review-log.md` exists. If it does, read the most recent entry — note what verdict was given and what blocking items were listed. This session is a re-review; track whether prior items were addressed.
 
@@ -180,6 +191,16 @@ spot-read any section the verdict actually turns on.
 ---
 
 ## Phase 3: Consistency and Implementability
+
+Process every target section, including sections outside the template. Read
+non-overlapping ranges. An enclosing title or parent heading can include all
+its descendants in the map, so partition long ranges at subheadings and
+avoid reading them again. Include text between the title and first section.
+Keep the evidence, relevant terms, domains and contradictions in
+compact notes with line citations. Cross-check these notes across sections and
+reopen a range only when a concrete conflict needs the exact wording. Resume
+with the next unread range in a long section. Keep complete coverage on a full
+re-review.
 
 **Internal consistency:**
 - Do the formulas produce values that match the described behavior?
@@ -233,7 +254,8 @@ related GDDs define.
 
 ### Step 1 — Identify all domains the GDD touches
 
-Using the GDD **already loaded in Phase 1** — do not re-read it — identify every domain present. A GDD can touch multiple domains simultaneously — be thorough. Common signals:
+Use the domain notes gathered during the section pass to identify every
+domain present. A GDD can touch multiple domains. Common signals:
 
 | If the GDD contains... | Spawn these agents |
 |------------------------|-------------------|
@@ -268,13 +290,14 @@ specialist review.
 Issue all `Agent` calls simultaneously. Do not spawn one at a time.
 
 **Prompt each specialist adversarially:**
-> "Here is the GDD for [system] and the main review's structural findings so far.
+> "Use [GDD path], these relevant headings or line ranges [ranges], and the
+> main review's structural findings [citations] for [system].
 > Your job is NOT to validate this design — your job is to find problems.
 > Challenge the design choices from your domain expertise. What is wrong,
 > underspecified, likely to cause problems, or missing entirely?
 > Be specific and critical. Disagreement with the main review is welcome.
-> Read the GDD by section: find the headings with the Grep tool (pattern `^#`,
-> content mode) and Read those ranges with offset and limit."
+> Read the named ranges with offset and limit. Follow an additional section
+> only when it supplies evidence for a concrete concern."
 
 **Additional instructions per agent type:**
 
@@ -287,7 +310,8 @@ Issue all `Agent` calls simultaneously. Do not spawn one at a time.
 ### Step 3 — Senior lead review
 
 After all specialists respond, spawn `creative-director` as the **senior reviewer**:
-- Provide: the GDD, all specialist findings, any disagreements between them
+- Provide: the GDD path, cited sections, specialist findings, and disagreements.
+  Let the reviewer read the disputed ranges directly.
 - Ask: "Synthesise these findings. What are the most important issues? Do you agree with the specialists? What is your overall verdict on this design — APPROVED, NEEDS REVISION or MAJOR REVISION NEEDED?"
 - The creative-director's synthesis becomes the **final verdict** in Phase 4, in this skill's verdict words — never a director-gate word such as READY or REJECT.
 

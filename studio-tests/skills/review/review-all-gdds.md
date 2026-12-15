@@ -86,7 +86,7 @@ Fixture defaults.
 
 **Assertions:**
 - [ ] Phase 2 and Phase 3 are spawned in parallel (both `Agent` calls issued before either result is awaited)
-- [ ] Sub-agent prompts carry the GDD section content, not just file paths
+- [ ] Subagent prompts carry cited evidence and exact source ranges for their assigned checklist
 - [ ] The report states the covered set: `GDDs reviewed: [N] of [M] present` and `Not read: none`, and lists the scenarios walked
 - [ ] Verdict is PASS only because there are no blocking issues **and no warnings**, over three readable GDDs — a single warning would make it CONCERNS
 - [ ] The report is written only after the user approves, under an ISO-dated name (`gdd-cross-review-YYYY-MM-DD.md`)

@@ -24,7 +24,8 @@ SKIP_PATHS = {
     "LICENSE", "README.md", "SECURITY.md", "UPGRADING.md",
 }
 SKIP_PREFIXES = (
-    ".github/", "studio-tests/kinds/", "studio-tests/studio-init/",
+    ".github/", "docs/superpowers/", "studio-tests/bevy-capture/", "studio-tests/kinds/",
+    "studio-tests/libgdx-runtime/", "studio-tests/studio-init/",
     "tests/", "tools/agent-init/", "tools/studio-init/",
 )
 IGNORE_LINES = (
@@ -184,6 +185,14 @@ def render_install(source, target, files, emit):
         render_agents(source, emit, extra_agents)
         render_skills(source, emit, extra_skills)
     render_hooks(source, emit)
+
+    # Ship the Studio notice with installed files without changing the target's license.
+    studio_license = (SOURCE / "LICENSE").read_bytes()
+    emit(".studio/licenses/agentic-dev-studio.txt", studio_license)
+    if source != SOURCE and (source / "LICENSE").is_file():
+        template_license = (source / "LICENSE").read_bytes()
+        if template_license != studio_license:
+            emit(".studio/licenses/template.txt", template_license)
     for name in ("python.ps1", "studio.ps1"):
         emit(f".studio/powershell/{name}", (Path(__file__).resolve().parent / name).read_bytes())
 

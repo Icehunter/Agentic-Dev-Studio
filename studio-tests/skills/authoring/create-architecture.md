@@ -93,7 +93,7 @@ Fixture defaults.
 
 **Expected behavior:**
 1. Phase 0a reads the four engine docs and only the `modules/` docs matching domains in the systems index
-2. Phase 0b Greps the requirement-bearing sections of each GDD (Detailed Rules/Design, Formulas, Dependencies, Tuning Knobs, Acceptance Criteria) and presents the Technical Requirements Baseline with IDs such as `TR-combat-001 (provisional)` (no TR registry yet)
+2. Phase 0b maps and reads the requirement-bearing sections of each GDD (Detailed Rules/Design, Formulas, Dependencies, Tuning Knobs, Acceptance Criteria) and presents the Technical Requirements Baseline with IDs such as `TR-combat-001 (provisional)` (no TR registry yet)
 3. Phase 0c builds the ADR inventory from `## Status`/`## Summary` and `**Domain**` Greps, not full reads
 4. Phase 0d shows the Engine Knowledge Gap Inventory and asks `[A] Proceed — flag HIGH RISK domains…` / `[B] Let me check the engine reference first…` / `[C] Show me which domains are HIGH RISK and why`
 5. Phases 1–4: each proposal (layer map, ownership map, each data-flow scenario, API boundaries) is shown and approved before the next, and each approval is recorded in `production/session-state/active.md` — nothing is written to the architecture document before Phase 7
@@ -227,7 +227,7 @@ Fixture defaults.
 **Input:** `/create-architecture`
 
 **Expected behavior:**
-1. Phase 0b's section Grep matches nothing in `crafting.md`, so the skill full-reads it, says so, and its requirements enter the baseline as `TR-crafting-NNN` — a zero-match GDD is never treated as having no requirements
+1. Phase 0b's section map has no recognized headings in `crafting.md`, so the skill reports its legacy layout and reviews it in bounded ranges, and its requirements enter the baseline as `TR-crafting-NNN` — a zero-match GDD is never treated as having no requirements
 2. Phase 0c lists ADR-0001 (Accepted) and ADR-0002 (Proposed) with their domains
 3. Phase 5 shows the ADR quality table and the traceability table, marking `TR-combat-002` as `❌ GAP`, with a covered/gap count
 4. The gap is listed under Required New ADRs, grouped by layer with Foundation first, as `/architecture-decision [title] → covers: TR-combat-002`
@@ -235,7 +235,7 @@ Fixture defaults.
 6. "Run These ADRs Next" lists at most three ADRs from Phase 6, in priority order
 
 **Assertions:**
-- [ ] `crafting.md`, which matched no scanned section, is full-read and reported, and contributes TR-IDs to the baseline
+- [ ] `crafting.md`, which matched no scanned section, is reviewed in bounded ranges and reported, and contributes TR-IDs to the baseline
 - [ ] ADR statuses come from the header scan and ADR-0002 is reported as Proposed
 - [ ] `TR-combat-002` is marked as a GAP and becomes a Required New ADR naming the TR-ID it covers
 - [ ] Required New ADRs are grouped by layer, Foundation first

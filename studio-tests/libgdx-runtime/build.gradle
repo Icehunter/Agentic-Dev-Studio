@@ -1,0 +1,47 @@
+plugins {
+    id 'application'
+}
+
+repositories {
+    if (providers.gradleProperty('smokeMavenRepository').isPresent()) {
+        maven {
+            url = uri(providers.gradleProperty('smokeMavenRepository').get())
+            metadataSources {
+                mavenPom()
+                ignoreGradleMetadataRedirection()
+            }
+        }
+    } else {
+        mavenCentral()
+    }
+}
+
+def gdxVersion = '1.14.2'
+
+dependencies {
+    implementation "com.badlogicgames.gdx:gdx-backend-lwjgl3:$gdxVersion"
+    implementation "com.badlogicgames.gdx:gdx-box2d:$gdxVersion"
+    implementation('com.badlogicgames.ashley:ashley:1.7.4') {
+        // The version pinned by the desktop backend also supplies Ashley's gdx API.
+        transitive = false
+    }
+    runtimeOnly "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
+    runtimeOnly "com.badlogicgames.gdx:gdx-box2d-platform:$gdxVersion:natives-desktop"
+}
+
+application {
+    mainClass = 'studio.LibgdxRuntimeSmoke'
+    if (System.getProperty('os.name').startsWith('Mac')) {
+        applicationDefaultJvmArgs = ['-XstartOnFirstThread']
+    }
+}
+
+tasks.register('verifyCore', JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = application.mainClass
+    args '--core-only'
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('verifyCore')
+}

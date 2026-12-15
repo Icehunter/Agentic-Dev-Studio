@@ -1,3 +1,0 @@
-# stage	min_rigor	glob	pattern	label
-Concept	minimal	docs/design/constraints.md	-	constraints recorded
-Design	minimal	docs/design/premise-check.md	^## Result	premise-check has Result

@@ -44,11 +44,15 @@ Before you start, make sure you have:
 - **jq** (optional but recommended -- hooks fall back to `grep` if missing)
 - **Python 3** (required -- every skill and hook reads `project.yaml` through it; without it every setting silently falls back to its default)
 
-### Step 1: Clone and Open
+### Step 1: Install into your game repository
+
+Use a separate Studio checkout to install into your Git project, then open
+that project. Use the path where you cloned the Studio.
+[Installation guide](https://github.com/Icehunter/Agentic-Dev-Studio#install-into-your-project)
 
 ```bash
-git clone https://github.com/Icehunter/Agentic-Dev-Studio.git my-game
-cd my-game
+python3 "$HOME/src/Agentic-Dev-Studio/tools/studio-init/install.py" "/path/to/my-game"
+cd "/path/to/my-game"
 ```
 
 ### Step 2: Run /start

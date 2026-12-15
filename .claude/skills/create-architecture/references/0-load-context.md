@@ -84,19 +84,20 @@ everything downstream rather than re-checked.
 4. **Every GDD in `design/gdd/`** — extract technical requirements from the
    sections that carry them, **not from whole files**. Establish the denominator
    first (glob `design/gdd/*.md`, count **N**), then:
-   ```
-   Grep pattern="^## (Detailed Rules|Detailed Design|Formulas|Dependencies|Tuning Knobs|Acceptance Criteria)" glob="design/gdd/*.md" output_mode="content" -A 40
-   ```
+   For each file, run `bash .claude/scripts/md-section.sh list <file>`.
+   Read the ranges for Detailed Rules or Detailed Design, Formulas,
+   Dependencies, Tuning Knobs and Acceptance Criteria. Split a long range
+   into consecutive bounded reads and include requirements near its end.
    Overview and Player Fantasy are narrative and imply no architecture; the
    scanned set is where rules, numbers, and cross-system contracts live. Accept
    either `## Detailed Rules` or `## Detailed Design` — the design standard and
    the GDD template disagree on the name and they denote the same section.
 
-   Full-read a GDD when it matched **zero** sections (it predates the template —
-   a zero-match means "unstructured", never "no requirements") or when a scanned
-   section refers to material outside itself. **Never treat an absent section as
-   an absent requirement**: report any GDD that contributed nothing, rather than
-   letting it drop silently out of the baseline below.
+   Follow cross-references to their named sections. When **zero** standard
+   headings match, report that the GDD is unstructured and scan it for
+   requirement-bearing passages. If narrower reads cannot establish coverage,
+   review the legacy document in bounded ranges. Report any GDD that contributes
+   nothing so it remains visible in the baseline.
 
    For each, extract:
    - Data structures implied by the game rules

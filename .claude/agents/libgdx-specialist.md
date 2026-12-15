@@ -43,3 +43,13 @@ Use both `*.java` and `*.kt` file globs when the project combines the languages.
 - Verify with the project's existing Gradle tasks. A JVM or headless test
   can establish logic results. Report rendering, audio, input, and native
   backend behavior as verified only where it was actually observed.
+
+## Specialist routing
+
+Check the project's assigned roles before requesting a focused review. Use
+`libgdx-scene2d-specialist` for widgets, input and viewports,
+`libgdx-graphics-specialist` for render passes and shader behavior, and
+`libgdx-core-specialist` for lifecycle, assets and backend Gradle tasks.
+Use `libgdx-ashley-specialist` when Ashley or Box2D is already part of the
+project. Keep cross-backend architecture and dependency decisions with the
+lead and project owner.

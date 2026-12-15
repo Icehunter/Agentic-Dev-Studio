@@ -93,7 +93,8 @@ Grep pattern="## Summary" glob="docs/architecture/adr-*.md" output_mode="content
 `design/gdd/*.md` and count **N**. A scan matching fewer than N means those GDDs
 predate `## Summary` (`/design-system` emits it, but older GDDs lack it) — never
 treat an absent Summary as a system out of scope. A zero-match scan means "no GDD
-carries a Summary yet", not "nothing to review": full-read the unmatched set.
+carries a Summary yet". Keep those documents in the Phase 1b scope and use
+their mapped sections.
 
 For `single-gdd [path]` mode: use the target GDD's summary to identify which
 ADRs reference the same system (Grep ADRs for the system name), then load only
@@ -126,15 +127,17 @@ constraints, engine capabilities, cross-system communication, persistence,
 threading, platform needs. Those live in a known set of sections; Overview and
 Player Fantasy are narrative and yield none.
 
-```
-Grep pattern="^## (Detailed Rules|Detailed Design|Formulas|Dependencies|Tuning Knobs|Acceptance Criteria)" glob="design/gdd/*.md" output_mode="content" -A 40
-```
+List headings per GDD with `bash .claude/scripts/md-section.sh list <file>`.
+Read the complete ranges for Detailed Rules or Detailed Design, Formulas,
+Dependencies, Tuning Knobs and Acceptance Criteria, in bounded batches.
+Record source lines so the traceability review can reopen just the evidence.
 
 Accept **either** `## Detailed Rules` or `## Detailed Design` — the design
 standard and the GDD template disagree on the name and they denote the same
-required section. Full-read a single GDD only when a scanned section
-cross-references material outside itself, or when a GDD matched zero sections
-(it predates the template — read it whole and say so).
+required section. Follow a cross-reference to its named range. If zero
+standard headings match, report the legacy layout and locate named
+requirements by search. Review the legacy text in bounded ranges if narrower
+reads cannot establish coverage.
 
 - `design/gdd/systems-index.md` — the authoritative list of systems; read whole (small, and it is an index)
 
@@ -144,9 +147,9 @@ Phases 3–5 need the traceability table, the decision itself, engine claims, an
 the dependency edges — not Context, Consequences, Alternatives, Migration Plan or
 Validation Criteria, which explain *why* a decision was made.
 
-```
-Grep pattern="^## (Status|Decision|GDD Requirements Addressed|Engine Compatibility|ADR Dependencies|Performance Implications)" glob="docs/architecture/adr-*.md" output_mode="content" -A 30
-```
+Use the same heading map for Status, Decision, GDD Requirements Addressed,
+Engine Compatibility, ADR Dependencies and Performance Implications. Read
+their ranges in bounded batches.
 
 Interpret against **N_adr**, and distinguish the two zero-match cases — they are
 not the same finding:
@@ -157,8 +160,8 @@ not the same finding:
 | Some ADRs match, some do not | Those ADRs are missing sections. | Record each as a **structural gap** in the Phase 7 report — a missing `## GDD Requirements Addressed` is itself a traceability finding. |
 | **0 matches, N_adr > 0** | **Malformed ADRs**, not "no architecture". | "[N_adr] ADRs found, none carries a scannable section — run `/architecture-decision retrofit [file]` on each." Do **not** report zero coverage; that would read as a design failure when it is a format failure. |
 
-Escalate to a full read of one ADR only when judging a conflict needs its
-reasoning (Phase 4) — that is a per-ADR decision, not a blanket load.
+When a conflict needs the reasoning in Phase 4, open the ADR's relevant
+Context, Consequences or Alternatives range and cite it in the conflict.
 
 - `docs/architecture/architecture.md` if it exists
 

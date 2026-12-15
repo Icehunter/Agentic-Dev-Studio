@@ -59,7 +59,7 @@ Fixture defaults.
 
 **Expected behavior:**
 1. Freshness check (`review-receipts.sh check …`) finds no receipt → full review
-2. Skill reads the target document in full and reads CLAUDE.md
+2. Skill maps headings and reads the Summary, Overview and Dependencies ranges first
 3. Skill runs `bash .claude/scripts/gdd-structure-check.sh design/gdd/light-manipulation.md`
 4. Skill Globs `design/gdd/` for each declared dependency
 5. Skill checks internal consistency, implementability and cross-system fit
@@ -246,3 +246,15 @@ runs and the last assertion below would test nothing.)
 - The `minimal` tier (no GDD expected; standard sections checked advisorily) is
   not tested.
 - Performance and edge cases involving very large GDD files are not in scope.
+
+
+### Large target and dependency
+
+The target Detailed Design spans more than 40 KB and has a rule near the end
+that contradicts an Acceptance Criteria entry. Its named dependency contains
+an unrelated long section and one short rule section.
+
+- [ ] The target pass reaches the late contradiction and cites both ranges.
+- [ ] The dependency pass reads the cited rule range and skips unrelated text.
+- [ ] Specialist prompts contain source paths and named ranges, with no complete
+      design document copied into the prompt.

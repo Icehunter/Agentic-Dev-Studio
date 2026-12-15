@@ -242,13 +242,28 @@ permitted`. That is the sandbox, not the game.
 
 Launch the workspace's configured `commands.run` from its Cargo root and
 select the intended binary or scene using the project's own arguments.
-Use the game's capture command if it has one. Otherwise capture the game
-window with the available local tooling. For an in-engine capture feature,
-start from the version-matched
-[Bevy screenshot example](https://bevy.org/examples/window/screenshot/).
-Capture after the target scene has rendered and verify that the image was
-written and shows the intended state. A headless ECS run can test game logic
-and does not supply a rendered frame.
+Use the game's capture command if it has one. A headless ECS test does
+not supply a rendered frame.
+
+For Bevy 0.19, the [one-shot capture module](../engines/bevy/studio_screenshot.rs)
+lets a desktop game provide a repeatable command. Copy the module into the
+game, enable Bevy rendering and the `png` image format, and use `image` 0.25
+with its `png` feature. Add the `StudioScreenshot` plugin after the game's
+normal Bevy plugins only when the game receives an explicit capture flag.
+Pass an output path in an existing evidence directory. The plugin waits
+for the primary window, captures once, and returns a failing exit on
+timeout or write errors. Existing files are preserved.
+
+For example, a game with that flag can run:
+
+```sh
+cargo run --locked -- --studio-screenshot production/qa/evidence/story-id/bevy.png
+```
+
+Use the game's actual scene-selection arguments and enough settling time
+for the target scene. Open the PNG and verify that it shows the intended
+state before recording an observation. For other Bevy releases, check
+the version-matched [Bevy screenshot example](https://bevy.org/examples/window/screenshot/).
 
 ## The `Run result:` line
 

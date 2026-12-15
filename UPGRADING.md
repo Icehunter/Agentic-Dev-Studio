@@ -1,7 +1,10 @@
 # Upgrading Agentic Dev Studio
 
-This guide covers upgrading your existing game project repo from one version
-of the template to the next.
+For a project installed with `studio-init`, update the separate Studio checkout
+and rerun the installer against your project. [Installer upgrade guide](tools/studio-init/README.md#upgrades)
+
+The strategies below cover older projects that cloned or merged the template
+directly.
 
 **Find your current version** — use the first of these that applies:
 

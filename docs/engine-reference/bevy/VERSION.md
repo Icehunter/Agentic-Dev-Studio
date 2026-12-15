@@ -22,3 +22,8 @@ launched, rendered, or handled input.
 Studio’s headless verification fixture uses Bevy 0.19.0 and exercises a
 registered ECS system without rendering. This is a verification baseline. Use
 the release resolved by your own workspace.
+
+The window capture fixture under `studio-tests/bevy-capture/` in the template
+checkout tests the optional screenshot module against Bevy 0.19.0. Use the
+[run-and-observe guide](../../../.claude/docs/run-and-observe.md#bevy) to
+add a capture command to an existing game.

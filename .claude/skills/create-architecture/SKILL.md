@@ -13,6 +13,7 @@ allowed-tools:
   - Agent
   - 'Bash(bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config *)'
   - 'Bash(bash .claude/scripts/registry.sh *)'
+  - 'Bash(bash .claude/scripts/md-section.sh list *)'
 model: sonnet
 ---
 
