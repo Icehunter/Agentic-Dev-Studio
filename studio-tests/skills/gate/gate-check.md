@@ -339,7 +339,9 @@ no override turns a FAIL into a stage change — and names the blockers and
 - `project.yaml` sets only `modes.rigor: minimal` → `workflow: minimal`,
   `qa.level: minimal`, `review_mode: solo`
 - `design/game-brief.md` is filled, with a Build order of three MVP features
-- Three story files under `production/epics/core/`, one per feature
+- Three story files under `production/epics/core/`, one per feature — none is a
+  Visual/Feel or UI story, so the acceptance-contract item's zero-rows condition
+  holds and no contract file is required
 - No `prototypes/`, no Vertical Slice, no sprint plan, no playtest report
 
 **Input:** `/gate-check production`; the user answers yes to both current-build
@@ -358,12 +360,17 @@ end to end)
 
 **Variants:** "no" to "it runs end to end" → FAIL (a broken build does not
 advance, as a broken slice does not at the other tiers); "not yet" to "the core
-loop is fun" → NOT ASSESSED (nobody has played the build).
+loop is fun" → NOT ASSESSED (nobody has played the build); one story is
+`Type: UI` with a visual criterion and `production/contracts/core.md` is absent
+→ the contract item is a missing required artifact and the verdict is FAIL
+(FAIL is evaluated first, as in Case 2 — not CONCERNS); with the contract file
+covering the visual row → PASS.
 
 **Assertions:**
 - [ ] No Vertical Slice item is listed as missing or turned into CONCERNS at `minimal`
 - [ ] The two current-build checks are asked and carry the verdict: both yes → PASS; a "no" → FAIL; "not yet" on the fun question → NOT ASSESSED
 - [ ] The floor is read from `artifact-check.sh --path minimal`, not by opening files to see what exists
+- [ ] The acceptance-contract item is evaluated at `minimal`: zero required rows (no Visual/Feel or UI story) satisfies it without a contract file; a UI story with a visual criterion and no contract file fails it
 
 ---
 

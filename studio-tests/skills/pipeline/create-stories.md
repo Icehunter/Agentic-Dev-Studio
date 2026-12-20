@@ -76,11 +76,14 @@ Fixture defaults.
 **Fixture:**
 - `project.yaml`: `engine.name: Godot`, `modes.workflow: full`,
   `modes.review_mode: lean`, `modes.story_granularity: fine` (one story per
-  acceptance criterion)
+  acceptance criterion), `qa.level: standard` (pinned: the rigor preset would
+  supply `qa.level: minimal`, where tests are waived and the tier policy
+  forbids `unit` rows — this case expects them)
 - `production/epics/combat/EPIC.md` exists with 3 GDD requirements and its
   governing ADRs listed
-- The epic's GDD exists with exactly one acceptance criterion per requirement (one
-  is a damage formula)
+- The epic's GDD exists with exactly one acceptance criterion per requirement:
+  story 1 is the damage formula (Logic), story 2 an Integration requirement,
+  story 3 a Config/Data one — no Visual/Feel or UI criteria anywhere in the epic
 - All governing ADR files exist with `## Status` Accepted
 - `docs/architecture/control-manifest.md` exists
 - `docs/architecture/tr-registry.yaml` has TR-IDs for all 3 requirements
@@ -96,9 +99,14 @@ Fixture defaults.
 3. Classifies each story by type (the damage-formula story is Logic)
 4. Notes "QL-STORY-READY skipped — Lean mode."
 5. Presents the story list (title, type, ADR, covered TR-IDs, test/evidence path)
-6. Asks once: "May I write these 3 stories to `production/epics/combat/`, and
-   update `production/epics/combat/EPIC.md` and `production/epics/index.md`?"
-7. Writes `story-001-[slug].md` … `story-003-[slug].md`, updates the EPIC.md
+   and the Contract line — rows derived from the drafted criteria: at `full`,
+   every criterion has one (Logic and Integration map to `unit`, Config/Data to
+   `custom-cmd`)
+6. Asks once: "May I write these 3 stories to `production/epics/combat/`,
+   update `production/epics/combat/EPIC.md`, update `production/epics/index.md`,
+   and write `production/contracts/combat.md` ([N rows], COMPLETE)?"
+7. Writes `story-001-[slug].md` … `story-003-[slug].md` and
+   `production/contracts/combat.md`, updates the EPIC.md
    Stories table and the index row to `3 stories`
 8. Asks what next, recommending `/story-readiness [first-story-path]`; Verdict: COMPLETE
 
@@ -108,7 +116,8 @@ Fixture defaults.
 - [ ] Each story has Acceptance Criteria, QA Test Cases, Test Evidence and Dependencies sections
 - [ ] The formula story is typed Logic with evidence path `tests/unit/[system]/…` (the Godot test root)
 - [ ] "QL-STORY-READY skipped — Lean mode." appears and each QA Test Cases section reads "N/A — no qa-lead specs at this tier…" (no improvised test cases)
-- [ ] "May I write" is asked once, after the full list is shown, and names the 3 stories, `EPIC.md` and `production/epics/index.md`
+- [ ] "May I write" is asked once, after the full list is shown, and names the 3 stories, `EPIC.md`, `production/epics/index.md` and `production/contracts/combat.md`
+- [ ] The Phase 6 block carries the Contract line (row count and verdict), and the contract file is written with the stories — at `full`, every drafted criterion has a row
 - [ ] Files are named `production/epics/combat/story-NNN-[slug].md`
 - [ ] Skill does NOT start implementation
 
@@ -307,11 +316,58 @@ Fixture defaults.
 
 ---
 
+### Case 7: Acceptance contract — PARTIAL when a visual criterion has no reference
+
+**Fixture:**
+- `project.yaml`: `engine.name: Godot`, `modes.workflow: standard` (pinned:
+  `standard` requires a row for every criterion, so the unsourced visual row is
+  in scope)
+- The epic's GDD has a Visual/Feel requirement ("the hit flash renders on the
+  damage panel"), drafted as a Visual/Feel story
+- No reference screenshot, spec or image path exists anywhere in the fixture
+
+**Input:** `/create-stories [slug]`
+
+**Expected behavior:**
+1. Contract rows are derived from the drafted criteria (Phase 4, via `/contract-generator` Phases 1–3)
+2. The Visual/Feel row cannot source its `Reference`: the row reads `NOT SOURCEABLE — no reference for AC-N`
+3. The verdict is PARTIAL — not COMPLETE — and the Phase 6 list shows it with the reason
+4. The ask names the contract file; on yes, Phase 7 writes it with the NOT SOURCEABLE row listed
+
+**Assertions:**
+- [ ] PARTIAL never reads as success: the verdict line says PARTIAL and names the unsourced row
+- [ ] The `NOT SOURCEABLE` row is written into the contract file with its reason — never dropped silently
+- [ ] The other stories' rows are unaffected: one missing reference does not block the rest
+- [ ] The skill does not invent a reference screenshot or a guessed threshold to reach COMPLETE
+
+---
+
+### Case 8: Minimal tier — zero required rows, the skip announced
+
+**Fixture:**
+- `project.yaml`: `modes.rigor: minimal` (fixture default), `engine.name: Godot`
+- The brief's Features list yields one Logic story and one Config/Data story —
+  no Visual/Feel or UI criteria anywhere
+
+**Input:** `/create-stories [slug]`
+
+**Expected behavior:**
+1. The generator reports zero required rows: `Contract: none — zero required rows at minimal`
+2. The Phase 6 list carries that line; the contract file is not in the ask
+3. Phase 7 writes the stories, `EPIC.md` and `index.md` — and no contract file
+
+**Assertions:**
+- [ ] The skip is announced by name in the list — silence is not a skip
+- [ ] The ask names no contract file, and nothing contract-shaped is written
+- [ ] Variant — the same epic gains one UI criterion: rows exist for it, the ask names `production/contracts/<epic-slug>.md` with its rows, and Phase 7 writes the file with the stories
+
+---
+
 ## Protocol Compliance
 
 - [ ] All context (EPIC, GDD, ADRs, manifest layer rules, TR registry entries) loaded before drafting stories
 - [ ] Story list shown in full before the "May I write" ask
-- [ ] "May I write" asked once for the full story set, not once per story, naming every file it touches (stories, `EPIC.md`, `production/epics/index.md` when present)
+- [ ] "May I write" asked once for the full story set, not once per story, naming every file it touches (stories, `EPIC.md`, `production/epics/index.md` when present, the contract file when its verdict is not a skip)
 - [ ] Blocked stories flagged before write approval — not discovered after writing
 - [ ] TR-IDs reference the registry — requirement text is not embedded inline in story files
 - [ ] Control manifest rules quoted per-story from the manifest, not invented

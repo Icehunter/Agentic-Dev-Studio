@@ -33,8 +33,9 @@ review      → design-review, architecture-review, review-all-gdds
 authoring   → design-system, quick-design, architecture-decision, art-bible,
               create-architecture, ux-design, ux-review
 readiness   → story-readiness, story-done
-pipeline    → create-epics, create-stories, dev-story, create-control-manifest,
-              propagate-design-change, map-systems, vertical-slice
+pipeline    → create-epics, create-stories, contract-generator, dev-story,
+              create-control-manifest, propagate-design-change, map-systems,
+              vertical-slice
 analysis    → consistency-check, balance-check, content-audit, code-review,
               tech-debt, scope-check, estimate, perf-profile, asset-audit,
               security-audit, test-evidence-review, test-flakiness

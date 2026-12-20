@@ -91,9 +91,9 @@ Fixture defaults.
 **Assertions:**
 - [ ] Requirement text comes from `tr-registry.yaml`, not the story's stale quote — the wording difference produces no deviation
 - [ ] Skill reads only the ADR's `## Decision` and `## Consequences` spans, not the whole file
-- [ ] Each criterion is listed with its status (`auto-verified` / `confirmed` / `FAILS` / `DEFERRED`) and appears in a Criterion | Test | Status traceability table
+- [ ] Each criterion is listed with its status (COVERED / UNTESTED / FAILS / DEFERRED / NOT ASSESSED) and appears in a Criterion | Covered by | Status traceability table
 - [ ] Test evidence is reported as present, without claiming the tests pass
-- [ ] In `lean` mode the skill asks whether `/code-review` was run, and records the answer in the Completion Notes `Code Review:` line
+- [ ] In `lean` mode the skill asks whether `/code-review` was run, and records the answer in the Completion Notes `Reviewed by:` line
 - [ ] The traceability table maps each of AC-1..AC-3 to its test function, with no UNTESTED row
 - [ ] The `Run result:` line is read from the checkpoint (whose **Current task** names this story) and noted with its retained path
 - [ ] Verdict is COMPLETE — every criterion maps to a test, the run was observed and retained, and no deviations exist
@@ -129,7 +129,7 @@ Fixture defaults.
 - [ ] The playtest-only criterion is marked `DEFERRED — requires playtest session`
 - [ ] Verdict is COMPLETE WITH NOTES, and the report lists the DEFERRED criterion — neither BLOCKED nor NOT ASSESSED, since a DEFERRED criterion does not block and does not fire the NOT ASSESSED trigger
 - [ ] The deferred criterion is named in the Completion Notes `Criteria:` line, with the untested-criteria recommendation
-- [ ] Variant — if the user answers `No — fails` for (a), the criterion is `FAILS`, the verdict is BLOCKED, and the skill does not proceed to Phase 7 on its own
+- [ ] Variant — if the user answers `No — fails` for (a), the criterion is `FAILS`, the verdict is BLOCKED, and the skill writes no story file on its own: the menu recommends "Don't close yet" and lists what must change, and closing happens only on an explicit choice
 - [ ] Variant — no image for this story is retained under `production/qa/evidence/` and the checkpoint carries no `Run result:` line: the user's `Yes — passes` for (a) is an assertion, not evidence, so the missing observation is flagged at the Logic gate level (BLOCKING by default) and the verdict is BLOCKED — never COMPLETE WITH NOTES on the confirmation alone
 - [ ] Skill still asks via `AskUserQuestion` before updating the story file
 
@@ -149,12 +149,12 @@ Fixture defaults.
 2. The hardcoded-values check also flags the gameplay literal that belongs in a data file
 3. The contradiction is categorised BLOCKING and cited with its GDD/TR reference
 4. Verdict BLOCKED; skill lists what must be fixed and offers to help, and does not advance to Phase 7 on its own
-5. If the user explicitly asks to close anyway, the Phase 7 menu appears (always asked, even in autonomous mode — `scope_changes`)
+5. The Phase 7 menu appears (always asked, even in autonomous mode), recommends "Don't close yet" on BLOCKED, and closing happens only on the user's explicit choice — a `scope_changes` decision
 
 **Assertions:**
 - [ ] Skill detects the mismatch between the current requirement text and the implemented value
 - [ ] The deviation is reported neutrally as BLOCKING with the GDD/TR reference — the skill does not edit code or the GDD to reconcile it
-- [ ] Verdict is BLOCKED, and Phase 7 is not entered unless the user explicitly asks to close anyway
+- [ ] Verdict is BLOCKED, and the skill writes no story file on its own: the Phase 7 menu appears, recommends "Don't close yet", and closing happens only on an explicit choice
 - [ ] Closing a BLOCKED story goes through the Phase 7 `AskUserQuestion` regardless of automation mode
 - [ ] If closed via "Accept deviations as-is and close anyway", the deviation is recorded in the Completion Notes `Deviations:` line
 
@@ -283,12 +283,12 @@ Fixture defaults.
    written) and not failed
 3. Verdict NOT ASSESSED, naming AC-4 and what would make it checkable (rewrite it
    as an observable condition)
-4. The skill does not proceed to Phase 7 on its own
+4. The skill writes no story file on its own — the close menu recommends "Don't close yet" on BLOCKED, and closing happens only on an explicit choice
 
 **Assertions:**
 - [ ] Verdict is NOT ASSESSED — not COMPLETE or COMPLETE WITH NOTES, and not BLOCKED (nothing is known to fail)
 - [ ] Output names AC-4, why it cannot be evaluated, and what would make it checkable
-- [ ] Phase 7 is entered only if the user explicitly asks to close anyway; it then always prompts (`scope_changes`), and the Completion Notes record AC-4 as never evaluated
+- [ ] The skill writes no story file on its own — the close menu always prompts (`scope_changes`) and closing happens only on an explicit choice; the Completion Notes record AC-4 as never evaluated
 - [ ] Variant — AC-4 is a checkable criterion that the user answers `Not tested yet`: it is UNTESTED in the traceability table and the verdict is NOT ASSESSED, naming what would settle it
 - [ ] Variant — another criterion also FAILS: the verdict is BLOCKED (BLOCKED is evaluated before NOT ASSESSED)
 
@@ -312,6 +312,50 @@ Fixture defaults.
 - [ ] Lean, no sprint plan: the transcript shows no read of any `references/*.md` file
 - [ ] Variant: each reference file is read before the step it holds begins, never at the start of the run
 - [ ] The resolved settings (`review_mode`, `workflow`, `qa.level`, `automation`) still govern every step: lean still asks the `/code-review` question, and Phase 7 still asks before editing the story file
+
+---
+
+### Case 9: Per-row verification against the epic's contract
+
+**Fixture:**
+- `project.yaml`: `engine.name: Godot`, `modes.workflow: standard`,
+  `modes.review_mode: solo` (pinned: solo makes the Reviewed-by value
+  checkable without lean's code-review question)
+- Story `production/epics/ui/story-003-shop-panel.md`, `Type: UI`, three
+  criteria; `production/contracts/ui.md` carries its rows:
+  - AC-1 `visual-diff` — reference `assets/refs/shop.png`, threshold "all 6
+    slots inside the frame at 720p, prices legible"
+  - AC-2 `visual-diff` — `NOT SOURCEABLE — no reference for AC-2`: the
+    criterion names a second screen (the pause menu) and no reference exists
+  - AC-3 `custom-cmd` — the criterion is a build check (the smoke command
+    passes), not a look; the user relayed its exit-0 result (story-done's
+    Asked mechanism)
+- The retained image under `production/qa/evidence/story-003-shop-panel/` is
+  opened: it shows 5 slots — one is clipped
+
+**Input:** `/story-done production/epics/ui/story-003-shop-panel.md`
+
+**Expected behavior:**
+1. Phase 2 globs the contract and reads the rows
+2. Phase 3 verifies per row: AC-1 `FAILS: the threshold requires all 6 slots
+   inside the frame; the retained image shows 5, one clipped`; AC-2 NOT
+   ASSESSED (NOT SOURCEABLE — no reference); AC-3 COVERED citing the exit-0
+   run
+3. The traceability table's `Criterion` column names the sensor:
+   `AC-1 (visual-diff)`, `AC-2 (visual-diff)`, `AC-3 (custom-cmd)`
+4. The verdict is BLOCKED — FAILS is evaluated before NOT ASSESSED, and a
+   known failure is not buried behind the unsourced row
+5. The report's Reviewed by reads `self, no independent review` (solo), and
+   every per-row verdict cites retained evidence
+
+**Assertions:**
+- [ ] AC-1 is FAILS, not COVERED: the evidence contradicts the row's threshold, and the FAILS reason cites the contradiction
+- [ ] AC-2 is NOT ASSESSED and never reads as a pass
+- [ ] AC-3 is COVERED on the cited run result — not on the command's existence
+- [ ] A COVERED row cites its evidence (the opened image and what was seen, or the cited run) — never "the code says so"
+- [ ] The verdict is BLOCKED, not COMPLETE WITH NOTES — FAILS outranks NOT ASSESSED in the verdict order
+- [ ] Variant — the same fixture at `full` review mode, with `qa.level: standard` pinned (QL-TEST-COVERAGE skips at `qa.level: minimal`) and Case 1-style implementation files plus their run evidence (the base fixture has none; LP-CODE-REVIEW skips without them): QL-TEST-COVERAGE and LP-CODE-REVIEW run, and Reviewed by names the review that ran
+- [ ] Variant — the epic has no contract file: the run is the story's no-contract behaviour exactly (prose criteria, per Phase 2), and no gap is flagged
 
 ---
 

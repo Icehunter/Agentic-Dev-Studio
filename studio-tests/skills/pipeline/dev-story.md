@@ -14,7 +14,7 @@ to mark the story `In Progress`, and routes implementation to a programmer agent
 plus the project's engine specialist. It does not write source code itself, and
 every file it does write — story fields, `sprint-status.yaml`, a dependency's
 `Status`, a Config/Data file, Unity's `ScreenshotOnArg.cs` — follows an ask that
-names it; only the session-state checkpoint is written without one.
+names it; only the session-state checkpoint and the evidence stamp (a mechanical hash record of the run) are written without one.
 
 After the agent returns it verifies the agent finished, runs the engine parse
 check, launches the build to observe anything player-visible (`Run result:`
@@ -103,6 +103,7 @@ Fixture defaults.
 - [ ] Primary is `gameplay-programmer`; secondary comes from `specialists.code`, not the roster table
 - [ ] The ADR guidance is passed inline, not as the ADR path
 - [ ] The brief names `tests/unit/combat/combat_damage_calc_test.gd` (`[system]_[feature]_test.gd`) and requires one test per acceptance criterion
+- [ ] The handoff says `Contract: none — no contract file` — the epic has none, and the omission is announced, not silent
 - [ ] The parse check's command and exit code are reported, and exactly one `Run result:` line appears
 - [ ] Story is NOT marked Complete; the handoff is `/code-review` then `/story-done`
 - [ ] The CHECKPOINT block in `active.md` is overwritten, not appended to
@@ -271,7 +272,7 @@ The `full` column of the file-check table has its own STOP rule, so the
 1. Phase 2 does not stop or set BLOCKED for the absent registry, ADR or manifest
 2. Before spawning, prints a `Briefing omits: …` line naming the TR registry, the
    ADR guidance and the control manifest
-3. Spawns `gameplay-programmer` plus the engine specialist (VERSION.md risk HIGH)
+3. Spawns `gameplay-programmer` plus the engine specialist — Phase 4 spawns one for every code story
 4. The brief omits the test requirement and tells the agent: "Do not write a test
    file for this story — test evidence is waived at `qa.level: minimal`."
 5. Phase 5 is skipped; the summary prints "Test evidence: waived at
@@ -282,7 +283,7 @@ The `full` column of the file-check table has its own STOP rule, so the
 **Assertions:**
 - [ ] No STOP or BLOCKED for the absent TR registry, ADR or manifest at `minimal`
 - [ ] The `Briefing omits:` line names all three dropped inputs, the ADR included
-- [ ] The engine specialist is spawned because VERSION.md rates the risk HIGH
+- [ ] The engine specialist is spawned — the unconditional rule: one per code story, whatever VERSION.md rates
 - [ ] The test waiver is stated to the agent and printed in the summary; no tests row or "run your test suite" paragraph appears
 - [ ] A `Run result:` line is printed — run-and-observe is not waived
 - [ ] The handoff is `/story-done` with no `/code-review` step
@@ -474,12 +475,42 @@ The `full` column of the file-check table has its own STOP rule, so the
 
 ---
 
+### Case 12: The brief carries the story's contract rows
+
+**Fixture:**
+- `project.yaml`: `engine.name: Godot`, `modes.workflow: standard` (pinned:
+  `standard` requires contract rows, so the fixture's contract is in scope)
+- Story `production/epics/core/story-light-pickup.md`, `Type: Visual/Feel`, ready
+- `production/contracts/core.md` exists; the story's rows: AC-1 `visual-diff`
+  with threshold and reference; AC-2 `NOT SOURCEABLE — no reference for AC-2`
+- Variant: the epic has no contract file at all
+
+**Input:** `/dev-story production/epics/core/story-light-pickup.md`
+
+**Expected behavior:**
+1. The Phase 5 brief's Sources carry the story's contract rows: each row's
+   `Threshold` as the bar the implementation aims at, its `Sensor` as how
+   `/story-done` will check it
+2. The `NOT SOURCEABLE` row is passed through with its missing input named:
+   supply it or report it — never invented
+3. Variant: with no contract file, the handoff says
+   `Contract: none — no contract file` and the brief implements against the
+   prose criteria
+
+**Assertions:**
+- [ ] The brief names each row's threshold and sensor — the programmer implements against the bar, not the vibe
+- [ ] The NOT SOURCEABLE row reaches the agent as a named missing input, never as a fabricated reference or threshold
+- [ ] Variant: the handoff's `Contract: none` line states the reason, and nothing else changes
+- [ ] Phase 6's run-and-observe comparison names which `visual-diff` rows the retained image covers
+
+---
+
 ## Protocol Compliance
 
 - [ ] Does NOT write source code directly — delegates to specialist agents
 - [ ] Resolves the workflow tier and verifies required inputs before any agent is spawned
 - [ ] Mismatch and dependency prompts (`AskUserQuestion`) come before implementation
-- [ ] Every file the skill itself writes — story fields, `sprint-status.yaml`, a dependency's `Status`, a Config/Data file, `ScreenshotOnArg.cs` — follows an ask that names it; only the `active.md` checkpoint is written without one
+- [ ] Every file the skill itself writes — story fields, `sprint-status.yaml`, a dependency's `Status`, a Config/Data file, `ScreenshotOnArg.cs` — follows an ask that names it; only the `active.md` checkpoint and the evidence stamp (a mechanical hash record of the run) are written without one
 - [ ] Code is written only under the resolved code root; an unresolved root writes nothing
 - [ ] Skipped phases and dropped briefing items are announced in the output
 - [ ] Never emits "Implementation Complete" for an agent that stopped early (INCOMPLETE)

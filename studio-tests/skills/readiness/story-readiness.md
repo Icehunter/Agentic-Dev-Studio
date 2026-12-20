@@ -55,6 +55,7 @@ Fixture defaults.
   - `TR-light-001`, present with `status: active` in `docs/architecture/tr-registry.yaml`
   - `ADR: ADR-0003`; `docs/architecture/adr-0003-inventory.md` has `## Status` Accepted
   - `Type: Logic`, an `## Acceptance Criteria` section with 3 testable items, and a `## Test Evidence` section naming the test path
+  - `production/contracts/core.md` exists with a row for each of the 3 criteria (sensor `unit`, a checkable threshold, a reference)
   - An estimate, an Out of Scope statement, and `Dependencies: None`
   - Engine notes (or "N/A — no engine API involved"), the relevant manifest rules, and a performance note
   - A `Manifest Version:` equal to the one in `docs/architecture/control-manifest.md`
@@ -77,7 +78,7 @@ Fixture defaults.
 - [ ] ADR status is resolved from the one-scan `^## Status` Grep over `docs/architecture/adr-*.md`, not by reading each ADR in full, and ADR-0003 is found Accepted
 - [ ] Skill looks up `TR-light-001` in `tr-registry.yaml` and finds it active
 - [ ] The current manifest version is taken from a Grep of the manifest header, not a full read
-- [ ] The "Passing Checks (N/[total])" section names all six groups — Design Completeness, Architecture Completeness, Scope Clarity, Open Questions, Asset References ("no asset references"), Definition of Done — with the passing items under each
+- [ ] The "Passing Checks (N/[total])" section names all six groups — Design Completeness, Architecture Completeness, Scope Clarity, Open Questions, Asset References ("no asset references"), Definition of Done — with the passing items under each; Definition of Done includes "Contract rows resolve" passing — all 3 criteria have rows in `production/contracts/core.md`
 - [ ] Verdict is READY when all checks pass
 - [ ] Skill does not write any files
 - [ ] Section 7 lists up to 3 other ready sprint stories — or states "Next ready stories: no sprint file found" / "none ready in [sprint]" rather than omitting the section
@@ -105,7 +106,7 @@ Fixture defaults.
 - [ ] Output says to wait for the ADR's acceptance before implementing
 - [ ] Skill does not output READY regardless of other checks passing
 - [ ] Variant — same story at `modes.workflow: standard`, with `| **Layer** | Feature |` in ADR-0005's `## Engine Compatibility` table (non-critical): the story references the Proposed ADR, so the verdict is still BLOCKED — a referenced Proposed ADR blocks at every tier, because `/dev-story` stops on it
-- [ ] Variant — the same non-critical ADR at `standard`, now `Accepted`, with the story's `Manifest Version:` older than the control manifest's: the stale version is listed under Gaps as advisory, with its `Fix:` line, and the verdict is READY — an advisory gap does not downgrade it
+- [ ] Variant — the same non-critical ADR at `standard`, now `Accepted`, with the story's `Manifest Version:` older than the control manifest's, and `production/contracts/core.md` covering the story's criteria: the stale version is listed under Gaps as advisory, with its `Fix:` line, and the verdict is READY — an advisory gap does not downgrade it
 
 ---
 
@@ -139,7 +140,7 @@ Fixture defaults.
 - `project.yaml` sets `modes.workflow: full`
 - Story has `Manifest Version: 2026-01-15` in its header
 - `docs/architecture/control-manifest.md` has `Manifest Version: 2026-03-10`
-- Everything else in the story passes
+- Everything else in the story passes (including "Contract rows resolve" — `production/contracts/core.md` covers its criteria)
 
 **Input:** `/story-readiness production/epics/core/story-mirror-rotation.md`
 
@@ -161,7 +162,7 @@ Fixture defaults.
 
 **Fixture:**
 - `project.yaml` sets `modes.workflow: full`
-- Story file exists and passes every checklist item
+- Story file exists and passes every checklist item (at `full` that includes "Contract rows resolve": `production/contracts/core.md` covers the story's criteria)
 - Review mode comes from `modes.review_mode` (legacy mirror `production/review-mode.txt`) or `--review`
 
 **Case 5a — full mode:** `/story-readiness production/epics/core/story-light-pickup.md --review full`
@@ -215,6 +216,9 @@ Fixture defaults.
   pure layout", engine notes, an estimate, an Out of Scope statement,
   `Dependencies: None` and a performance note — and no `## Test Evidence` section,
   nor any other mention of where a screenshot will go
+- `production/contracts/ui.md` exists with a row for each of the two criteria
+  (sensor `visual-diff`, a checkable threshold, `Reference` a screenshot path —
+  `assets/refs/shop-panel.png`; a visual row's reference must be visual)
 - No TBD / UNRESOLVED markers and no asset paths
 
 **Input:** `/story-readiness production/epics/ui/story-003-shop-panel.md`
@@ -233,26 +237,30 @@ Fixture defaults.
 - [ ] Verdict is NEEDS WORK, not READY — the evidence item does not auto-pass for a UI story at `qa.level: minimal`
 - [ ] The gap names the missing screenshot plan, and its `Fix:` points at `production/qa/evidence/`
 - [ ] The missing screenshot plan is the only gap — no ADR, TR-ID or manifest gap is flagged
-- [ ] Variant — a `Type: Logic` story with three testable criteria and no `## Test Evidence` section, same config: the evidence item auto-passes at `qa.level: minimal`, so the missing section alone does not make it NEEDS WORK
+- [ ] Variant — a `Type: Logic` story with three testable criteria, a contract file covering all three (sensor `unit`), and no `## Test Evidence` section, same config: the evidence item auto-passes at `qa.level: minimal`, so the missing section alone does not make it NEEDS WORK
 
 ---
 
 ### Case 7: NOT ASSESSED — nothing to evaluate, or an ADR nobody can read
 
 **Case 7a — zero stories in scope:**
+- `project.yaml` sets `modes.workflow: standard` (pinned: the routing assertion
+  models the standard/full two-step route; at minimal the skill routes to
+  `/create-stories` only)
 - `production/epics/` holds only `EPIC.md` index files, no story files
 - **Input:** `/story-readiness all`
 
 **Assertions (7a):**
 - [ ] Output is `NOT ASSESSED — no stories in scope`, naming `production/epics/**/*.md` as the path searched
-- [ ] It routes to `/create-epics [layer]` then `/create-stories [epic-slug]`
+- [ ] It routes to `/create-epics [layer]` then `/create-stories [epic-slug]` — at the pinned `standard` tier; at `minimal` the skill routes to `/create-stories` only, and the assertion follows the tier
 - [ ] No `Ready: 0 / Needs Work: 0 / Blocked: 0` summary is printed over an empty list
 
 **Case 7b — a referenced ADR with no readable status:**
 - `project.yaml` sets `modes.workflow: full`
-- Story `production/epics/core/story-save-slots.md` passes every other item and
-  references `ADR-0007`; `docs/architecture/adr-0007-save-format.md` exists but has
-  no `## Status` section
+- Story `production/epics/core/story-save-slots.md` passes every other item
+  (contract rows included — `production/contracts/core.md` covers its criteria)
+  and references `ADR-0007`; `docs/architecture/adr-0007-save-format.md` exists
+  but has no `## Status` section
 - **Input:** `/story-readiness production/epics/core/story-save-slots.md`
 
 **Assertions (7b):**
@@ -304,7 +312,8 @@ Fixture defaults.
   `status: superseded-by: TR-light-010` (unquoted)
 - Stories S1, S4, S5 and S6 each reference one of `TR-light-001`, `TR-light-004`,
   `TR-light-005` and `TR-light-006`; every other checklist item passes (ADR
-  Accepted, current manifest version, criteria, estimate)
+  Accepted, current manifest version, criteria, estimate, contract rows —
+  `production/contracts/core.md` covers S1's criteria)
 
 **Input:** `/story-readiness production/epics/core/story-S4.md`, then S5, then S6, then S1
 
@@ -322,6 +331,32 @@ Fixture defaults.
 - [ ] Neither a deprecated nor a superseded TR-ID passes as "valid and active"
 - [ ] The verdict is NEEDS WORK, never BLOCKED — nothing outside the story is required
 - [ ] S1 (`status: active`) passes the item, so the deprecated and superseded results come from the registry status and not from the lookup itself
+
+---
+
+### Case 10: Contract rows resolve — a missing required row is NEEDS WORK
+
+**Fixture:**
+- `project.yaml` sets `modes.workflow: standard` (pinned: `standard` requires a
+  row for every criterion, so the missing row is in scope)
+- Story `production/epics/core/story-light-pickup.md` is otherwise ready:
+  `Type: Logic`, 3 testable criteria, a `## Test Evidence` section
+- `production/contracts/core.md` exists but carries rows for only 2 of the 3 criteria
+
+**Input:** `/story-readiness production/epics/core/story-light-pickup.md`
+
+**Expected behavior:**
+1. The Definition of Done group checks "Contract rows resolve": the row set is derived from the story's criteria as written
+2. The third criterion has no row where `standard` requires one
+3. Output is NEEDS WORK, naming the missing row with its `Fix:` line
+
+**Assertions:**
+- [ ] The verdict is NEEDS WORK (not READY, not BLOCKED) when a required row is missing at `standard`
+- [ ] The gap names the criterion and the fix (`/contract-generator`) — not a generic "contract missing"
+- [ ] Variant — the third criterion's row exists but reads `NOT SOURCEABLE`: at the default gate level (Logic is blocking) the verdict is NEEDS WORK naming it; with `testing.strict.logic: false` it is an advisory listed gap. Either way it reaches `/story-done` as NOT ASSESSED, never as a silent pass
+- [ ] Variant — the same story at `minimal`, no contract file, `Type: Logic`: READY, and the checklist says "prose criteria at minimal — no row required" rather than passing silently
+- [ ] Variant — a `minimal` story with `Type: UI` and no Visual row: NEEDS WORK — Visual/Feel and UI rows are required at every tier
+- [ ] Variant — a row whose criterion was removed from the story, or whose `What` does not match the criterion at its number: NEEDS WORK — regenerate (`/contract-generator`), naming which row is stale
 
 ---
 

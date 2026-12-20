@@ -1,13 +1,13 @@
 version: 2
-last_updated: ""
+last_updated: "2026-12-20"
 skills:
   # Critical — the phase gate, the design and architecture reviews, story readiness and done
   - name: gate-check
     spec: studio-tests/skills/gate/gate-check.md
     last_static: ""
     last_static_result: ""
-    last_spec: ""
-    last_spec_result: ""
+    last_spec: "2026-12-20"
+    last_spec_result: "PASS"
     last_category: ""
     last_category_result: ""
     priority: critical
@@ -28,8 +28,8 @@ skills:
     spec: studio-tests/skills/readiness/story-readiness.md
     last_static: ""
     last_static_result: ""
-    last_spec: ""
-    last_spec_result: ""
+    last_spec: "2026-12-20"
+    last_spec_result: "PASS"
     last_category: ""
     last_category_result: ""
     priority: critical
@@ -39,8 +39,8 @@ skills:
     spec: studio-tests/skills/readiness/story-done.md
     last_static: ""
     last_static_result: ""
-    last_spec: ""
-    last_spec_result: ""
+    last_spec: "2026-12-20"
+    last_spec_result: "PASS"
     last_category: ""
     last_category_result: ""
     priority: critical
@@ -84,8 +84,19 @@ skills:
     spec: studio-tests/skills/pipeline/create-stories.md
     last_static: ""
     last_static_result: ""
-    last_spec: ""
-    last_spec_result: ""
+    last_spec: "2026-12-20"
+    last_spec_result: "PASS"
+    last_category: ""
+    last_category_result: ""
+    priority: high
+    category: pipeline
+
+  - name: contract-generator
+    spec: studio-tests/skills/pipeline/contract-generator.md
+    last_static: ""
+    last_static_result: ""
+    last_spec: "2026-12-20"
+    last_spec_result: "PASS"
     last_category: ""
     last_category_result: ""
     priority: high
@@ -95,8 +106,8 @@ skills:
     spec: studio-tests/skills/pipeline/dev-story.md
     last_static: ""
     last_static_result: ""
-    last_spec: ""
-    last_spec_result: ""
+    last_spec: "2026-12-20"
+    last_spec_result: "PASS"
     last_category: ""
     last_category_result: ""
     priority: high
