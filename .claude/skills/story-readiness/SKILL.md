@@ -145,7 +145,9 @@ lowers READY by itself.
     /architecture-decision accept ADR-NNNN once decided`.
   - `Deprecated` or `Superseded`: BLOCKED. Fix: `BLOCKED: ADR-NNNN is [status] —
     point the story at [successor] (edit its ADR field;
-    /create-stories never rewrites an existing story)`.
+    /create-stories never rewrites an existing story)`; a `Deprecated` with no
+    successor named: the fix names removing the story's ADR reference or
+    accepting a replacement ADR through `/architecture-decision`.
   - No such ADR file: BLOCKED.
   - No readable status: NOT ASSESSED for this item; name the file.
   At `standard`, a **critical** ADR (its `layer` is Foundation, or missing) that
@@ -154,7 +156,8 @@ lowers READY by itself.
   (`ADR: N/A — [reason]`, or `N/A (minimal — no ADRs)`). Blank fails.
 - [ ] **TR-ID valid**: each `TR-[system]-NNN` is in the registry with `status:
   active`. `deprecated` or `superseded-by` (quoted or not): NEEDS WORK, Fix: point
-  the story at the current requirement. Not in the registry: NEEDS WORK (the story
+  the story at the current requirement, or remove the reference if the
+  requirement is gone. Not in the registry: NEEDS WORK (the story
   may predate it, or the registry needs `/architecture-review`). Passes with no
   TR-ID, or no registry.
 - [ ] **Manifest Version current**: the story's `Manifest Version` against the
@@ -198,8 +201,8 @@ lowers READY by itself.
 
 ### Definition of Done
 
-- [ ] **Enough acceptance criteria**: no `ac_below_min` row. The minimums follow
-  `story_granularity`, because `/create-stories` writes to it:
+- [ ] **Enough acceptance criteria**: no `ac_below_min` or `no_ac_section` row.
+  The minimums follow `story_granularity`, because `/create-stories` writes to it:
 
   | `story_granularity` | Logic, Integration | Visual/Feel, UI | Config/Data |
   |---|---|---|---|
@@ -222,6 +225,21 @@ lowers READY by itself.
   - Otherwise the `gate_level` line above sets the level for the story's type.
     `blocking`: a missing section is NEEDS WORK. `advisory`: a listed gap only.
     Fix: add `## Test Evidence` with the evidence location for the story's type.
+- [ ] **Contract rows resolve** (tier policy:
+  `.claude/docs/acceptance-contracts.md`): the row set is derived from this
+  story's criteria as written. At `standard` and `full`, every criterion has a
+  row in `production/contracts/<epic-slug>.md` with sensor, threshold and
+  reference; at every tier, Visual/Feel and UI criteria have one. A missing
+  row where the tier requires it: NEEDS WORK — fix: `/contract-generator`. A
+  `NOT SOURCEABLE` row is a gap at the story type's gate level: a blocking
+  type (by default Logic, Integration, Visual/Feel and UI block; Config/Data
+  advises) makes it NEEDS WORK, an advisory type lists it — either way it
+  reaches `/story-done` as NOT ASSESSED, never as a silent pass. A stale row — its criterion is gone, or its `What` does not
+  match the criterion at that number (AC numbers are bullet positions; an
+  inserted criterion shifts them): NEEDS WORK — regenerate (`/contract-generator`),
+  naming which row is stale. At `minimal`,
+  non-Visual criteria are prose: no row is required, and the checklist says so
+  rather than passing silently.
 
 ## Phase 4: Verdict
 

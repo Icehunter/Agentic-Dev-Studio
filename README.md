@@ -183,24 +183,19 @@ On Windows, use PowerShell with Git for Windows and Python 3.10+:
 & 'C:\src\Agentic-Dev-Studio\tools\studio-init\studio-init.ps1' 'C:\src\My Game'
 ```
 
-Set `project.kind` in the target project’s `project.yaml`. For example:
-
-```yaml
-project:
-  kind: tool
-```
+Open the target project and run `/start` in Claude Code, `@start` in OpenCode,
+or `$start` in Codex. Describe what you want to build. For a new project, the
+start skill helps choose a workflow and asks before saving the kind. You can
+also set `project.kind` in `project.yaml` directly.
 
 | Kind | Use it for |
 |------|------------|
-| `service` | Backend services and APIs |
-| `application` | User-facing software |
-| `tool` | CLIs, automation scripts, and data or asset pipelines |
-| `generic` | Libraries and software that need the shared workflow |
+| `service` | APIs, backend services, and infrastructure products with or without a UI |
+| `application` | User-facing applications |
+| `tool` | CLIs, automation, and data or asset pipelines |
+| `library`, `engine`, `generic` | Libraries, engines, and other projects that use the shared software workflow |
 
-Open the target project and run `/start` in Claude Code, `@start` in OpenCode,
-or `$start` in Codex. The start skill routes these projects to the installed
-software workflow. Run `/rust-verify` in a Rust project to check, test and
-lint an existing Cargo workspace offline.
+Run `/rust-verify` in a Rust project to check, test and lint an existing Cargo workspace offline.
 See the [project kinds guide](.claude/docs/kinds.md) for design stages and rigor.
 
 See [studio-init](tools/studio-init/README.md) for upgrades, native integration
@@ -478,7 +473,7 @@ Type `/` in Claude Code to browse skills and compatibility aliases:
 `/create-architecture` `/architecture-decision` `/architecture-review` `/create-control-manifest`
 
 **Stories & Sprints**
-`/create-epics` `/create-stories` `/dev-story` `/sprint-plan` `/sprint-status` `/story-readiness` `/story-done` `/estimate`
+`/create-epics` `/create-stories` `/contract-generator` `/dev-story` `/sprint-plan` `/sprint-status` `/story-readiness` `/story-done` `/estimate`
 
 **Reviews & Analysis**
 `/design-review` `/code-review` `/balance-check` `/content-audit` `/scope-check` `/perf-profile` `/tech-debt` `/gate-check` `/consistency-check` `/security-audit`

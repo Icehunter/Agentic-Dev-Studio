@@ -265,6 +265,60 @@ for the target scene. Open the PNG and verify that it shows the intended
 state before recording an observation. For other Bevy releases, check
 the version-matched [Bevy screenshot example](https://bevy.org/examples/window/screenshot/).
 
+### Tauri desktop apps
+
+A Tauri app is a desktop window hosting a webview (WebView2 on Windows, WKWebView
+on macOS, WebKitGTK on Linux). It is not a game engine, so it has no
+`engine.name` row — **routing is by kind, not engine**: a desktop target declares
+its kind (e.g. `application`) in `project.yaml`, and this section applies when
+the story's surface is the desktop window. Do not route a Tauri app as Web — the
+Web row's `dist-single/index.html` procedure is wrong for a native window.
+
+- **Launch** the built bundle's binary (Tauri produces a per-platform executable
+  or `.app`). Reaching a specific screen is app-specific: pass whatever argument
+  or URL your app reads to get to the state under test. *Tauri ships no
+  universal state argument — confirm it per app.*
+- **Capture** with the OS fallback above: the window must be visible and on top.
+  Windows is the PowerShell `CopyFromScreen` path; macOS is `screencapture`
+  (it needs Screen Recording permission for the calling process — in an
+  agent/CI context it can fail or capture only the desktop); Linux CI with no
+  display needs `xvfb-run` in front of the launch (`--headless` is not a
+  substitute, as everywhere else here) **plus a Linux screenshot tool** —
+  `xvfb-run` supplies a display, it does not capture. WebKitGTK under Xvfb
+  commonly renders blank/black without compositing workarounds, so confirm the
+  frame is not empty.
+- The webview draws with its real renderer, so — like the Web row — this is a
+  true picture, not a dummy one.
+
+`NOT VERIFIED` against a specific Tauri version: the launch argument and the
+exact window-capture invocation. The generic mechanism (run the binary, OS
+capture) is sound; confirm the app-specific parts on a real build before
+recording an observation.
+
+### Raw wgpu games (non-Bevy)
+
+wgpu has **no built-in screenshot**. A game rendering through wgpu directly
+(not via Bevy) must supply its own capture hook. The Bevy module above is the
+working template — it waits for the window, captures once, and exits non-zero
+on timeout. The raw-wgpu equivalent:
+
+- Wait for the swapchain/surface, copy the target texture into a staging
+  buffer, read it back, encode as PNG, then quit.
+- **Step the simulation deterministically** (fixed timestep, seeded RNG) and
+  capture at a settled frame, so two runs of the same state produce the same
+  picture *within rendering tolerance* — not bit-exact (shader FP, driver, MSAA
+  resolve all vary), which is exactly why a visual diff compares with a
+  tolerance and never an exact match. (The visual-diff sensor that consumes
+  this is defined in `.claude/docs/acceptance-contracts.md`, and read by
+  `/dev-story` and `/story-done`.)
+- The OS fallback above is the last resort when the game exposes no hook.
+
+`NOT VERIFIED` against a specific wgpu version: swapchain readback differs by
+wgpu and backend (Vulkan/Metal/GL). Build the hook against the game's pinned
+wgpu and confirm on a real run. The Bevy module
+(`engines/bevy/studio_screenshot.rs`, tested in `studio-tests/bevy-capture/`)
+is the reference for shape and exit-code behaviour.
+
 ## The `Run result:` line
 
 Exactly one of three shapes, in the implementation summary:

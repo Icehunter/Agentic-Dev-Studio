@@ -199,6 +199,14 @@ paste whole documents into it.
   4. The control manifest's [Layer] Layer Rules, by section.
   5. `naming.*` in `project.yaml` and the `perf_budgets` line above.
   6. The test file path from the story's Test Evidence section.
+  7. The story's contract rows, when the epic has one
+     (`production/contracts/<epic-slug>.md`, rows keyed to this story): each
+     row's `Threshold` is the bar the implementation aims at, and its `Sensor`
+     says how `/story-done` will check it. No rows for this story — the epic
+     has no contract, or the tier policy leaves prose: implement against the
+     criteria and say `Contract: none — [no contract file | prose criteria at
+     minimal]` in the handoff. A `NOT SOURCEABLE` row names its missing input:
+     supply it or report it — never invent a reference.
 - **Tests,** by `qa.level`, for Logic and Integration stories:
   - `minimal`: "Do not write a test file for this story — test evidence is waived at
     `qa.level: minimal`." Say it: an omitted line and a forgotten one look the same
@@ -223,11 +231,14 @@ paste whole documents into it.
   cannot happen (validate at input and data-file boundaries only), and general logic,
   never a value special-cased so a test passes.
 
-**Say what the brief leaves out, to both readers.** Inputs Phase 2 found absent
-(the TR registry, an ADR, the manifest) are left out: tell the agent "No [input] is
-passed — it does not exist at this tier; do not go looking for it", and tell the
-user one line before handing out: `Briefing omits: [inputs] — implementing against
-the acceptance criteria and the [GDD | brief].`
+**Say what the brief leaves out, to both readers.** Inputs Phase 2 found absent,
+inputs the tier does not expect (at `minimal`: the TR registry, the control
+manifest), and ADR guidance the story marks `N/A` are left out: tell the agent
+"No [input] is passed — [it does not exist at this tier | the story marks it
+N/A]; do not go looking for it", and tell the user one line before handing out:
+`Briefing omits: [inputs] — implementing against the acceptance criteria and the
+[GDD | brief].` The line prints whenever anything is left out, by design or by
+absence.
 
 **Then hand the engine check to the specialist** once the programmer reports.
 Brief: check the changed files for engine-API use that is wrong or changed in
@@ -295,7 +306,11 @@ straight into the scene the story touched, capture a screenshot straight into
 `production/qa/evidence/[story-slug]/` (`[story-slug]` is the story file's name
 without `.md`; `mkdir -p` the folder first), stamp it with
 `bash .claude/scripts/review-receipts.sh hash <each changed file> > production/qa/evidence/[story-slug]/stamp.txt`,
-then open the image and compare it with the criteria. Not waived at `qa.level:
+then open the image and compare it with the criteria. Where the epic has a
+contract, the same image is the evidence for the story's `visual-diff` rows:
+compare against each row's `Reference` and `Threshold`, and say which rows the
+image covers — `/story-done` opens it and judges the rows; it does not
+re-derive them. Not waived at `qa.level:
 minimal`. Report exactly one line, plain text starting `Run result:` (no bold:
 `/story-done` reads it as written):
 
@@ -341,6 +356,12 @@ adds `Bash(<that executable> *)` to `.claude/settings.local.json`.
 
 ## Phase 7: Summary, files, checkpoint
 
+The heading below prints only when the code root resolved, an agent ran and the
+parse check ran. When the code root could not be resolved, or nothing ran, the
+summary reports the blocker and its fix — for an unresolved root: set
+`engine.name`, or run `/setup-engine`; otherwise the action the report names —
+and never prints "Implementation Complete".
+
 ```
 ## Implementation Complete: [title]
 
@@ -362,9 +383,11 @@ adds `Bash(<that executable> *)` to `.claude/settings.local.json`.
 At `qa.level: standard` and `full`, add: "Run your test suite and confirm the new
 tests pass before `/story-done`: it checks that the test file exists, and runs
 nothing." At `minimal` leave that out: there are no tests to run. For a Visual/Feel
-or UI story with no retained image, add: "A retained screenshot under
+or UI story, always add: "A retained screenshot under
 `production/qa/evidence/[story-slug]/` is required before `/story-done`" (and, for
-Visual/Feel, the sign-off in `production/qa/evidence/[story-slug]-evidence.md`).
+Visual/Feel, the sign-off in `production/qa/evidence/[story-slug]-evidence.md`) —
+the requirement is never waived at `qa.level: minimal`; the `Run result:` line
+says whether this run retained one.
 
 **`## Files`.** Replace the section's body with the list of changed code and test
 files, one per line, as the Phase 3 ask said:

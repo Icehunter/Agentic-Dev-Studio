@@ -124,7 +124,10 @@ By the tier. Read every document by section, never whole.
 - **`minimal`:** none. The story's criteria are the spec.
 
 At every tier, when `docs/architecture/control-manifest.md` exists, note its
-`Manifest Version` line.
+`Manifest Version` line. At every tier too, Glob for the epic's contract,
+`production/contracts/<epic-slug>.md`: its rows are the criteria, structured —
+each row's sensor, threshold and reference. Absent, this is today's behaviour
+(prose criteria), not a gap.
 
 ## Phase 3: Verify each criterion
 
@@ -166,6 +169,22 @@ Then map each criterion to what covers it: a test under the test root, a
 
 Untested criteria escalate by the Phase 1 table: blocking above the line; below it,
 advisory, listed in the Completion Notes as "Untested criteria: [AC-N list]".
+
+**With contract rows.** When the epic has a contract, each of the story's rows
+is verified through its sensor and reported per row, in the vocabulary of
+`.claude/docs/acceptance-contracts.md` ("Per-row verdicts" and "Evidence at
+`/story-done`" — a `unit` row whose test was never run is UNTESTED, never
+COVERED on existence alone). COVERED cites the row's evidence;
+`FAILS: [reason]` cites the contradiction; a row that could not be checked —
+sensor unrunnable, `NOT SOURCEABLE`, unresolved root — is NOT ASSESSED, which
+ranks above COVERED and below FAILS. The table's `Criterion` column reads
+`AC-N (sensor)` for contract rows. Author ≠ verifier: the report's
+**Reviewed by** line keeps Phase 6's values, and when it reads
+`self, no independent review`, every per-row verdict cites retained evidence —
+the citation is how a row passes without a second reader. A row that FAILS for
+a knowledge cause — not a typo — is recorded as a lesson per
+`.claude/docs/lessons-and-learning.md`: the method, not the state, with what
+would invalidate it.
 
 ## Phase 4: Test evidence and the run result
 
@@ -344,8 +363,8 @@ close.
    ```markdown
    ## Completion Notes
    **Completed**: [date]
-   **Criteria**: [X/Y passing] ([deferred items])
-   **Deviations**: [None, or the advisory ones]
+   **Criteria**: [X/Y passing] ([deferred items; on an override close, the NOT ASSESSED ones — each named as never evaluated])
+   **Deviations**: [None, or the advisory ones; on an override close, the overridden blockers and the risk accepted]
    **Test Evidence**: [path, or "waived at qa.level minimal", or "none required"]
    **Reviewed by**: [value]
    **Same-seed run**: [a grown game only: the line as /dev-story gave it]
@@ -354,6 +373,11 @@ close.
    - [each call the person kept, with where it is] · kept [date]
    ```
    With no calls, the section reads `- none beyond the design`.
+   On an override close (BLOCKED or NOT ASSESSED), the Criteria line names each
+   unevaluated criterion and the Deviations line records the overridden blockers
+   and the risk accepted — the override risk lives in the notes, not only in
+   the report. When criteria are untested or deferred, the Criteria line
+   carries the recommendation too: "Recommend adding tests in a follow-up story."
 3. "Close and log as tech debt": read `references/tech-debt-row.md` and add one
    row per advisory deviation.
 4. `production/sprint-status.yaml`, when it exists: this story's entry gets
@@ -400,7 +424,7 @@ all, not even as an option: it is not on that path. With no sprint plan at
   raise `modes.rigor` if the game has outgrown its brief.
 - Only `BLOCKED`, `OTHER` or `NO_STATUS` lines left: there is no Next Up, and the
   build order is **not** done. Name each story with its blocker, `Draft` or `no
-  status`.
+  status`, and the fix that would clear it where the verdict named one.
 - Never print the Sprint Close-Out Sequence on this branch: there is no sprint.
 
 With a sprint plan: read `references/sprint-next.md`.

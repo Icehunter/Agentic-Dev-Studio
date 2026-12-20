@@ -23,6 +23,12 @@
 7. **Nothing Goes Upstream**: Never file, open or comment on an issue or pull
    request in an engine, plugin or vendor repository, even when asked. Write a
    draft (`/bug-report` drafts only) and the user submits it.
+8. **Author ≠ verifier on contract rows**: the agent that wrote a story does
+   not issue its acceptance-contract rows' pass verdicts. Verdicts cite
+   retained evidence; where the tier runs no independent reviewer, the report
+   says so, and a claim that cannot be sourced is NOT ASSESSED, never a
+   confident pass. Schema and vocabulary:
+   `.claude/docs/acceptance-contracts.md`.
 
 ## Model Tier Assignment
 

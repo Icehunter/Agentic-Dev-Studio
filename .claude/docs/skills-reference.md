@@ -60,6 +60,7 @@ Skills are organized by phase. Type `/` in Claude Code to access any of them.
 |---------|---------|
 | `/create-epics` | Translate GDDs + ADRs into epics — one per architectural module |
 | `/create-stories` | Break a single epic into implementable story files |
+| `/contract-generator` | Generate an epic's acceptance contract — one structured row per checkable claim (sensor, threshold, reference) |
 | `/dev-story` | Read a story and implement it — routes to the correct programmer agent |
 | `/sprint-plan` | Generate or update a sprint plan; initializes sprint-status.yaml |
 | `/board-sync` | Preview story cards locally or reconcile an approved plan with an existing GitHub Project |

@@ -17,6 +17,12 @@
   observation is a retained screenshot in `production/qa/evidence/`. Procedure
   per engine: `.claude/docs/run-and-observe.md`. Not waived at
   `qa.level: minimal` — tests are, the look is not.
+- **Contract rows are the bar.** Player-observable criteria are structured as
+  acceptance-contract rows — sensor, threshold, reference
+  (`.claude/docs/acceptance-contracts.md`) — and verified per row against
+  evidence, never judged by vibe. A row that could not be checked is
+  NOT ASSESSED, and ranks above a pass. A row that FAILS for a knowledge
+  cause becomes a lesson: `.claude/docs/lessons-and-learning.md`.
 
 # Design Document Standards
 

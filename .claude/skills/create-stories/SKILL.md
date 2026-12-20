@@ -53,10 +53,10 @@ Checklist (copy it and tick as you go):
 ```
 - [ ] Phase 1: epic found, tier resolved
 - [ ] Phase 2: inputs loaded, each ADR's status reported
-- [ ] Phase 3-4: stories drafted, typed, Ready or Blocked
-- [ ] Phase 5: QA lead review run, or its skip noted
-- [ ] Phase 6: story list shown, one ask to write
-- [ ] Phase 7: stories, EPIC.md and index.md written (or index absence said)
+- [ ] Phase 3-4: stories drafted, typed, Ready or Blocked; contract rows derived
+- [ ] Phase 5: QA lead review run, or its skip noted; rows re-run if criteria changed
+- [ ] Phase 6: story list + Contract line shown, one ask to write
+- [ ] Phase 7: stories, contract (when rows exist), EPIC.md and index.md written (or index absence said)
 - [ ] Phase 8: next step asked, closing block printed
 ```
 
@@ -248,6 +248,16 @@ UI last. For each story:
   proposal: Phase 6 shows it and the user can change it. `/story-readiness` fails
   a story whose Estimate is still the template's bracket, so never leave it.
 
+**Contract rows.** When the drafts are done, the epic's acceptance-contract
+rows come from them: `/contract-generator` (its Phases 1–3) produces
+`production/contracts/<epic-slug>.md` — one row per criterion the tier policy
+requires (`.claude/docs/acceptance-contracts.md`), keyed (Story, AC). Its ask
+is folded into Phase 6's ask-once; write nothing before it. If Phase 5 revises
+any criteria, re-run the generator (Phases 1–3) before Phase 6 — rows derived
+from superseded criteria are stale and never ship. When the generator reports
+zero required rows, there is no file: Phase 6 says the skip and Phase 7 writes
+nothing.
+
 ## Phase 5: QA lead review
 
 Read the `review_gate` line above. `skill-gates=skip` (solo or lean): no review;
@@ -276,7 +286,13 @@ Story 003: [title] — Visual/Feel — ADR-0001 — Ready — Estimate S
 
 [N stories: N Logic, N Integration, N Visual/Feel, N UI, N Config/Data; N Blocked]
 QL-STORY-READY: [skipped — Solo mode | its verdicts]
+Contract: production/contracts/<epic-slug>.md — [N rows: N visual-diff, N unit, N custom-cmd] — [COMPLETE | PARTIAL — N NOT SOURCEABLE]
+   (or, when the generator reported zero required rows: Contract: none — zero required rows at minimal)
 ```
+
+When the verdict is PARTIAL, each `NOT SOURCEABLE` row gets one line under the
+Contract line — `[Story] · AC-[N] — [reason]` — so the list names the unsourced
+rows, not just their count.
 
 At `qa.level: minimal`, a Logic or Integration story's `Test required:` line reads
 `Test: waived at qa.level minimal` instead: `/dev-story` writes no test there.
@@ -288,13 +304,16 @@ the thin and deepen stories a `## Your systems` list adds. Those trace to `Brief
 Your systems: <system>`, and the list is shown under three headings in order,
 `Core`, `Every system thin` and `Deepen, one system at a time`, with one line under
 the last: "Each deepen story starts with `/design-system <system>` when that system
-has no design doc yet." Then
-ask: "May I write these [N] stories to `production/epics/[epic-slug]/`, and
-[create | update] `production/epics/[epic-slug]/EPIC.md` and update
-`production/epics/index.md`?" Options: Yes, write all [N] / Not yet, I want to
+has no design doc yet."
+
+Then ask — at every tier —: "May I write these [N] stories to `production/epics/[epic-slug]/`,
+[create | update] `production/epics/[epic-slug]/EPIC.md`, update
+`production/epics/index.md`, and write `production/contracts/<epic-slug>.md`
+([N rows], [verdict])?" Options: Yes, write all [N] / Not yet, I want to
 adjust first; an adjustment can change any estimate. Name every file Phase 7 touches: *create* `EPIC.md` only when it
-does not exist, and leave `index.md` out when it does not exist. Write nothing
-before the yes.
+does not exist, and leave `index.md` out when it does not exist. Leave the
+contract out of the ask when the generator reported zero required rows — and
+say that in the list instead. Write nothing before the yes.
 
 ## Phase 7: Write
 
@@ -333,6 +352,15 @@ At every tier:
   `.claude/rules/test-standards.md` says for the engine. A root that is `unset`
   is written `[code root unset: no engine set]` or `[test root unset: no engine set]`,
   never `src/` or `tests/` by guess. `/dev-story` replaces them with the real list.
+
+### The contract file
+
+**The contract** is `production/contracts/<epic-slug>.md`, laid out as
+`.claude/docs/templates/acceptance-contract.md` — written only when the
+generator produced rows (zero required rows at minimal: nothing is written,
+and Phase 6 already said so). Write it as a file, never through a shell
+command. A PARTIAL verdict's `NOT SOURCEABLE` rows are listed in the file
+with their reasons — never dropped silently.
 
 ### `EPIC.md`
 
