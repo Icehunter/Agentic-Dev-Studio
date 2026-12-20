@@ -493,6 +493,30 @@ items delivered early:
   conduit's episode ledger (format coupling vs. the no-change-to-conduit
   Non-goal), or stay out of scope.
 
+### Resolved 2026-12-20 (owner decisions, aingineer side)
+
+The plan of record for the aingineer side is
+`/Volumes/Engineering/Kodeniks/aingineer/docs/superpowers/plans/2026-12-20-contract-harness-epics-14-17.md`
+(epics 14-17). Each open question above resolves as follows:
+
+- **Cross-machine capture mechanism:** SSH. Probed 2026-12-20: 192.168.0.82
+  port 22 open; WinRM 5985 and SMB 445 closed. Product-side one-shot capture
+  hooks are primary; PowerShell screen scraping over SSH is the fallback.
+- **aingineer beyond web:** desktop and game sensors are built now (epic 15),
+  not deferred. The retarget triage of the contract baseline is small: about
+  seven banned-term hits across the four core docs, and the ask-to-log
+  mapping is the existing autonomous pattern. Base-image feasibility for
+  Tauri/wgpu builds is verified inside epic 15.
+- **Windows build machine:** reachable (port 22, ICMP). Role per owner
+  environment notes: the Windows Jenkins build machine. Credential
+  confirmation rides with epic 15.
+- **Flywheel wiring:** out of scope, per the conduit Non-goal.
+
+Two further decisions recorded in the plan: contract files live beside the
+epic's stories (self-targeted epics in the aingineer store, cloned-repo
+epics in that repo), and self-improvement auto-deploys via
+`AINGINEER_SELF_PROMOTE=auto` with the GATED list still blocking.
+
 ## Verification (evidence over vibes)
 
 - **Phase 1:** run the export's actual pain case — a real screenshot +
