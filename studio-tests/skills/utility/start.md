@@ -2,7 +2,10 @@
 
 ## Skill Summary
 
-`/start` is the first-time onboarding skill. Phase 1 reads the project with
+`/start` is the first-time onboarding skill. It first chooses software or
+game onboarding from the configured kind or the user's intent. In game
+fixtures below, choose Game at the initial workflow question when the
+project is unclassified and lacks game evidence. Game Phase 1 reads the project with
 `project-state.sh` without printing it (engine, code root and source files,
 concept or brief, GDDs, ADRs, other work, and whether `origin` still points at
 the template repo); `source_files: unknown` is reported as an unknown code root,
@@ -438,7 +441,7 @@ Fixture defaults.
 
 ## Protocol Compliance
 
-- [ ] Reads the project with `project-state.sh` before the first question, without printing it
+- [ ] Reads the game project with `project-state.sh` before the game starting-point question, without printing it
 - [ ] Asks the starting-point question with options A–D; leaves the engine to `/setup-engine`
 - [ ] Never writes any of the six rigor-fronted knobs (`modes.review_mode`, `modes.workflow`, `docs.density`, `qa.level`, `modes.story_granularity`, `team.size`) or `production/review-mode.txt`
 - [ ] Shows the stage, rigor and goal on a card and writes them only on an explicit yes; asks no rigor or goal question
@@ -474,3 +477,31 @@ and no engine or game concept.
 - [ ] Onboarding collects the software goal and constraints through the workflow.
 - [ ] The game starting-point questions, prototype and engine setup are skipped.
 - [ ] If the installed workflow is missing, the skill gives the installer step and stops.
+
+
+### Unclassified infrastructure service
+
+**Fixture:** The Studio installer has run. The project has no
+`project.kind`, and `.studio/kind/workflow.md` and `.studio/kind/gate.sh`
+are present.
+
+**Input:** `/start I want to build an open-source edge platform with a custom frontend.`
+
+- [ ] The skill proposes `service` and asks before saving it.
+- [ ] The initial `PACK: no` does not trigger an install instruction.
+- [ ] On approval it runs `config-set.sh project.kind service`, then uses the
+  installed software workflow in the same session.
+- [ ] A declined save leaves `project.yaml` unchanged and starts no workflow.
+- [ ] If an installed workflow file is confirmed missing, identify that file
+  before recommending an install. A denied file read is an access error.
+
+### Unclassified project with no stated intent
+
+**Input:** Bare `/start` in a fresh installed repository.
+
+- [ ] The first question offers game and software workflows.
+- [ ] The Other project choice can save `generic` and enter the shared workflow.
+- [ ] Explicit `library` and `engine` settings enter the shared workflow
+  without replacing the existing kind.
+- [ ] A confirmed change from an explicit software or invalid kind to Game
+  saves `game` before entering the game workflow.

@@ -82,19 +82,15 @@ print_status() {
 # Software packs have their own stages and rigor in docs/design/STATUS.md.
 # Their gate reads the same two observations without scanning gate artifacts.
 kind_reader="$cwd/.claude/scripts/kind-read.sh"
-if [ -f "$cwd/project.yaml" ] && [ -f "$kind_reader" ]; then
-  kind=$(bash "$kind_reader" "$cwd" | sed -n 's/^KIND: //p')
-  case "$kind" in
-    service|application|tool|generic)
-      gate="$cwd/.studio/kind/gate.sh"
-      [ -f "$gate" ] || gate="$cwd/.claude/kinds/_software/scripts/gate.sh"
-      gate_status=$(bash "$gate" "$cwd" --status-only 2>/dev/null)
-      stage=$(printf '%s\n' "$gate_status" | sed -n 's/^STAGE: //p')
-      rigor=$(printf '%s\n' "$gate_status" | sed -n 's/^RIGOR: //p')
-      print_status "${stage:-Stage unavailable}${rigor:+ · $rigor}"
-      exit 0
-      ;;
-  esac
+if [ -f "$cwd/project.yaml" ] && [ -f "$kind_reader" ] \
+    && bash "$kind_reader" "$cwd" | grep -qxF 'PACK: yes'; then
+  gate="$cwd/.studio/kind/gate.sh"
+  [ -f "$gate" ] || gate="$cwd/.claude/kinds/_software/scripts/gate.sh"
+  gate_status=$(bash "$gate" "$cwd" --status-only 2>/dev/null)
+  stage=$(printf '%s\n' "$gate_status" | sed -n 's/^STAGE: //p')
+  rigor=$(printf '%s\n' "$gate_status" | sed -n 's/^RIGOR: //p')
+  print_status "${stage:-Stage unavailable}${rigor:+ · $rigor}"
+  exit 0
 fi
 
 # --- Config helper, sourced ONCE, interpreter resolved ONCE ---

@@ -33,6 +33,12 @@ run_case "kind: application" "project:
   kind: application" - "KIND: application${nl}SOURCE: project.yaml${nl}PACK: yes"
 run_case "kind: generic" "project:
   kind: generic" - "KIND: generic${nl}SOURCE: project.yaml${nl}PACK: yes"
+run_case "kind: library uses the software workflow" "project:
+  kind: library" - "KIND: library${nl}SOURCE: project.yaml${nl}PACK: yes"
+run_case "kind: engine uses the software workflow" "project:
+  kind: engine" - "KIND: engine${nl}SOURCE: project.yaml${nl}PACK: yes"
+run_case "kind: mod uses game onboarding" "project:
+  kind: mod" - "KIND: mod${nl}SOURCE: project.yaml${nl}PACK: no"
 run_case "kind: tool" "project:
   kind: tool" - "KIND: tool${nl}SOURCE: project.yaml${nl}PACK: yes"
 run_case "kind: game explicit" "project:

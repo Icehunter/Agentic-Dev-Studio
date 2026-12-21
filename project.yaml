@@ -4,8 +4,8 @@
 schema_version: 1
 
 # project.kind (optional, locked to this file): game | tool | engine | mod |
-# library | service | application | generic. Absent means game. Service,
-# application, tool and generic have installable packs. See .claude/docs/effects-map.md.
+# library | service | application | generic. Choose during /start or set it here.
+# Engine and library projects use the generic software workflow.
 # Read with `bash .claude/scripts/kind-read.sh`.
 
 framework:

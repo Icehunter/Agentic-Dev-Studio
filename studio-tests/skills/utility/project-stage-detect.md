@@ -288,3 +288,13 @@ Fixture defaults.
   configured value, which Case 3 covers.
 - The `standard` tier (flag missing GDDs for built systems and critical ADRs
   only) is not separately tested.
+
+
+### Configured software workflow
+
+Use an installed service or library project with a software design status
+and one required design artifact missing.
+
+- [ ] Reports the software stage and the action needed for that artifact.
+- [ ] Uses the software gate before considering game stages or artifacts.
+- [ ] Leaves configuration and design records unchanged.

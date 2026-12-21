@@ -1,16 +1,20 @@
 # Project kinds
 
-`project.kind` in `project.yaml` says what the project is. Absent means `game`.
-`service`, `application`, `tool` and `generic` each have a pack in `.claude/kinds/`:
-the shared base `_software/` plus the kind's extras. `game` has no pack: it
-uses the studio as it stands.
+`project.kind` in `project.yaml` selects the workflow. The start skill can
+help you choose it and save the choice. Games and game mods use game
+onboarding. Services, applications, and tools use their own software packs.
+Libraries, engine development, and other software use the shared workflow.
 
 ## Install
 
-If you used `studio-init`, the kind roles, skills, and gate are already
-installed for Claude Code, OpenCode, and Codex. Set `project.kind` in
-`project.yaml` and follow `.studio/kind/workflow.md` from the project root.
-Run `bash .studio/kind/gate.sh` to inspect the current software gate.
+`studio-init` installs the roles, skills, and gates for Claude Code, OpenCode,
+and Codex. Open the target Git project and use the client’s start skill.
+You can also set `project.kind` directly in `project.yaml`.
+Run `bash .studio/kind/gate.sh` to inspect the configured software gate.
+
+The kind reader defaults to `KIND: game` with `SOURCE: default` for legacy
+callers. `PACK` reports which workflow the current kind uses. Check
+`.studio/kind/workflow.md` for the installed software workflow.
 
 ## Stages
 

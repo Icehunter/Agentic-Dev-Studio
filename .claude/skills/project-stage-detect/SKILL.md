@@ -7,6 +7,8 @@ allowed-tools:
   - Read
   - Glob
   - Grep
+  - 'Bash(bash .claude/scripts/kind-read.sh)'
+  - 'Bash(bash .studio/kind/gate.sh)'
   - Write
   - 'Bash(bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config *)'
   - 'Bash(bash .claude/scripts/artifact-check.sh)'
@@ -29,6 +31,17 @@ of artifacts, and gaps that need attention. It's especially useful when:
 - Understanding "where are we?"
 
 ---
+
+## Software projects
+
+Run `bash .claude/scripts/kind-read.sh`. For `PACK: yes`, run
+`bash .studio/kind/gate.sh` and report its stage, rigor, required artifact
+gaps, and verdict for the current stage. Use `.studio/kind/workflow.md` as a
+reference to name the next action. Keep the diagnostic read-only. If either installed file is missing, direct the
+user to `studio-init`. Stop before the game diagnostic below.
+
+When the kind is unclassified and there is no game intent or existing game
+evidence, direct the user to the start skill to choose a workflow.
 
 ## Workflow
 

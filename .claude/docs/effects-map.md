@@ -1686,35 +1686,32 @@ reference game's name or art would ship with a selling goal); `cut` (`sell`, `ea
 > ### PARTIALLY IMPLEMENTED
 >
 > `.claude/scripts/kind-read.sh` reads this key and reports it (`KIND`,
-> `SOURCE`, `PACK`). `studio-init` installs the software packs. At runtime,
-> the start skill reads `project.kind` and routes `service`, `application`,
-> `tool` and `generic` to the software workflow. Direct routing in the other
-> skills below is planned.
-> `game` is the default.
+> `SOURCE`, `PACK`). After `studio-init` installs the packs, the start skill
+> can help choose the kind and save it with approval. `PACK` reports whether
+> the selected kind uses the software workflow.
 
 **Controls:** What type of project this is
 **Values:** `game` | `tool` | `engine` | `mod` | `library` | `service` | `application` | `generic`
-**Default:** `game`
-**Set by:** hand, in `project.yaml` (locked to it; never read from `project.local.yaml`)
+**Default:** The kind reader reports `game` with `SOURCE: default`. Onboarding uses the user's intent or asks what to build.
+**Set by:** The start skill with approval or by editing `project.yaml`. This setting is locked to the project.
 **Read by:** `.claude/scripts/kind-read.sh`
 
 ---
 
 ### Value intent
 
-| Value | Meaning | What's deactivated |
+| Value | Meaning | Workflow |
 |-------|---------|-------------------|
-| `game` | Default. Full Agentic Dev Studio framework applies. | Nothing |
+| `game` | Game project | Game onboarding |
 | `tool` | CLI, automation script, or pipeline | Installable pack: `.claude/kinds/tool/` |
-| `engine` | Custom engine or library underneath games | Skip game-specific concerns entirely (narrative, art, playtest) |
-| `mod` | Mod for an existing game | Skip engine setup; assume parent engine; reduce architecture scope |
-| `library` | Reusable library | Emphasize tests + API design; design docs lighter; no asset pipeline |
-| `service` | A backend service or API, not a game | Installable pack: `.claude/kinds/service/` |
-| `application` | A user-facing application, not a game | Installable pack: `.claude/kinds/application/` |
+| `engine` | Engine or toolchain development | Shared software pack |
+| `mod` | Mod for an existing game | Game onboarding |
+| `library` | Reusable library | Shared software pack |
+| `service` | Backend, API, or infrastructure service | Installable pack: `.claude/kinds/service/` |
+| `application` | User-facing application | Installable pack: `.claude/kinds/application/` |
 | `generic` | Software that fits none of the other kinds | Installable pack: `.claude/kinds/generic/` |
 
-Only `service`, `application`, `tool` and `generic` have packs. A value outside the
-eight is reported by `kind-read.sh` as `invalid(<value>)`.
+An unknown value is reported by `kind-read.sh` as `invalid(<value>)`.
 
 ---
 
@@ -2474,7 +2471,7 @@ project:
   genre: "ARPG"
   version: "0.1.0"
   stage: Concept             # Concept | Systems Design | Technical Setup | Pre-Production | Production | Polish | Release
-  kind: game                 # game | tool | engine | mod | library
+  kind: game                 # game | tool | engine | mod | library | service | application | generic
   goal: hobby                # jam | learn | hobby | portfolio | sell | early_access | publisher | mobile | other
 
 modes:

@@ -390,3 +390,13 @@ Fixture defaults.
   build, `/create-stories`, `/project-settings`) is not separately tested.
 - The `/reverse-document` route for a built game with no brief is Case 8; the code
   root for Unity (`Assets/`) and Unreal (`Source/<Module>/`) is not given a fixture.
+
+
+### Configured software workflow
+
+Use an installed service or library project with a software design status
+and one required design artifact missing.
+
+- [ ] Reports the software stage and the action needed for that artifact.
+- [ ] Uses the software gate before considering game stages or artifacts.
+- [ ] Leaves configuration and design records unchanged.

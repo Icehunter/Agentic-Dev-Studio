@@ -549,6 +549,7 @@ performance.enforce::warn|block|off
 platform.cert_tier::none|itch|steam|console
 accessibility.target::none|standard|aaa
 engine.name::Godot|Unity|Unreal|Web|Bevy|Custom
+project.kind::game|tool|engine|mod|library|service|application|generic
 project.stage::Concept|Systems Design|Technical Setup|Pre-Production|Production|Polish|Release
 project.goal::jam|learn|hobby|portfolio|sell|early_access|publisher|mobile|other
 testing.strict.logic::true|false

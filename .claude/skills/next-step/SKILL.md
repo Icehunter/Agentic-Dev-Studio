@@ -1,12 +1,14 @@
 ---
 name: next-step
-description: "Names the one next step: make a game, change it after play, grow it, or the next studio-mode step. Use when asked what to do next, or stuck."
+description: "Names the next step for a software or game project. Use when asked what to do next or when progress is blocked."
 argument-hint: "[optional: what you just finished, e.g. 'finished design-review' or 'stuck on ADRs']"
 user-invocable: true
 allowed-tools:
   - Read
   - Glob
   - Grep
+  - 'Bash(bash .claude/scripts/kind-read.sh)'
+  - 'Bash(bash .studio/kind/gate.sh)'
   - 'Bash(bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config *)'
   - 'Bash(bash "${CLAUDE_SKILL_DIR}/../../scripts/story-status.sh")'
   - 'Bash(bash .claude/scripts/story-status.sh*)'
@@ -21,12 +23,25 @@ model: haiku
 
 This skill is read-only — it reports findings but writes no files.
 
-This skill figures out where the project is and tells you the one thing to do
-next. The main path comes first: make a game (`/prototype`), change it after you
-play it, then grow it into a project you keep building. The stages below, with
-their design documents, agents, `team-*` pipelines and stage gates, are **studio
-mode**, the path at `workflow` `standard` or `full`. It is **lightweight** — not a full
-audit. For a full gap analysis, use `/project-stage-detect`.
+## Choose the workflow
+
+Run `bash .claude/scripts/kind-read.sh`. For `PACK: yes`, run
+`bash .studio/kind/gate.sh`. Use `.studio/kind/workflow.md` as a reference for the gate output. Keep this
+step read-only and report the next action without dispatching it. Name one next action
+based on the current stage, missing required evidence, or review verdict.
+If the stage is unset, direct the user to the start skill to begin software
+onboarding. If the installed workflow or gate is missing, name the missing
+file and direct them to `studio-init`. Stop after the software answer.
+
+When the kind is unclassified and there is no game intent or existing game
+evidence, direct the user to the start skill to choose a workflow. Use the
+catalog below for game projects and mods.
+
+## Game next step
+
+The main game path is prototype, play, and grow. The catalog includes the
+studio-mode design, architecture, and stage-gate steps for the standard and
+full workflows. Use `/project-stage-detect` for a full gap analysis.
 
 ## Live Project State
 

@@ -3,9 +3,10 @@
 import json
 
 KIND_GUIDANCE = (
-    "Run `bash .claude/scripts/kind-read.sh` at the project root when choosing "
-    "a workflow. For service, application, tool, or generic projects, follow "
-    "`.studio/kind/workflow.md` and its design gate."
+    "Use the start skill to choose a workflow at the project root. An unset "
+    "project kind can be chosen during onboarding. For software projects, "
+    "follow `.studio/kind/workflow.md` and its design gate. "
+    "Use game onboarding for games and game mods."
 )
 GATE_COMMAND = "bash .studio/kind/gate.sh"
 KINDS = ("service", "application", "tool", "generic")
@@ -81,7 +82,7 @@ def render_kinds(source, scratch, emit):
             frontmatter, marker, body = text[4:].partition("\n---\n")
             if not text.startswith("---\n") or not marker:
                 raise ValueError(f"missing frontmatter: {entry}")
-            applicable = ", ".join(KINDS) if pack == base else pack.name
+            applicable = ", ".join((*KINDS, "engine", "library")) if pack == base else pack.name
             applicability = f"Use this skill when `bash .claude/scripts/kind-read.sh` reports an applicable kind ({applicable}).\n"
             skill.write_text(f"---\n{frontmatter}\n---\n\n{applicability}{body}", encoding="utf-8")
             emit(f".claude/skills/{entry.parent.name}/SKILL.md", skill.read_bytes())
@@ -99,6 +100,7 @@ def render_kinds(source, scratch, emit):
 kind=$(bash "$HERE/../../.claude/scripts/kind-read.sh" "$ROOT" | sed -n 's/^KIND: //p')
 case "$kind" in
   service|application|tool|generic) TSV="$HERE/$kind.tsv" ;;
+  engine|library) TSV="$HERE/generic.tsv" ;;
   *) printf 'No software gate for project kind: %s\\n' "$kind" >&2; exit 1 ;;
 esac
 ''' + gate[end:]

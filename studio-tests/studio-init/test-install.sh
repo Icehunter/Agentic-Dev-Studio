@@ -60,7 +60,17 @@ grep -q $'^guard\troot\tpass\t' "$scratch/grow.log"
 printf 'Empty code root remains eligible for one-shot grow.\n'
 
 # A configured software project uses the same gate and native roles in all three clients.
-printf 'project:\n  kind: service\n' > "$target/project.yaml"
+bash "$target/.claude/scripts/kind-read.sh" "$target" > "$scratch/kind.log"
+grep -qx 'SOURCE: default' "$scratch/kind.log"
+grep -qx 'PACK: no' "$scratch/kind.log"
+test -f "$target/.studio/kind/workflow.md"
+test -f "$target/.studio/kind/gate.sh"
+bash "$target/.claude/scripts/config-set.sh" --root "$target" project.kind service > "$scratch/set-kind.log"
+grep -qx $'readback\tservice\tproject.yaml' "$scratch/set-kind.log"
+grep -qx 'name: local-game' "$target/project.yaml"
+bash "$target/.claude/scripts/kind-read.sh" "$target" > "$scratch/kind.log"
+grep -qx 'KIND: service' "$scratch/kind.log"
+grep -qx 'PACK: yes' "$scratch/kind.log"
 test -f "$target/.claude/agents/architect.md"
 test -f "$target/.opencode/agents/architect.md"
 test -f "$target/.codex/agents/architect.toml"
@@ -89,6 +99,14 @@ printf '# Tool contract\n' > "$target/docs/design/tool-contract.md"
 bash "$target/.studio/kind/gate.sh" "$target" > "$scratch/gate.log"
 grep -E '^ARTIFACT: tool contract recorded.*required=true status=PRESENT' "$scratch/gate.log"
 printf 'Tool workflow and full-rigor gate passed.\n'
+
+for kind in generic library engine; do
+  bash "$target/.claude/scripts/config-set.sh" --root "$target" project.kind "$kind" >/dev/null
+  bash "$target/.studio/kind/gate.sh" "$target" > "$scratch/$kind-gate.log"
+done
+cmp "$scratch/generic-gate.log" "$scratch/library-gate.log"
+cmp "$scratch/generic-gate.log" "$scratch/engine-gate.log"
+printf 'Libraries and engine projects use the shared software gate.\n'
 
 printf '\nLocal workflow refinement.\n' >> "$target/.claude/skills/team-qa/SKILL.md"
 install --refresh-skills "$target" > "$scratch/refresh.log"

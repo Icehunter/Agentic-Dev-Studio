@@ -1,7 +1,7 @@
 ---
 name: start
-description: "Guides a first-time user through onboarding and picks the right workflow. Use when the user is new, just cloned or installed the studio, has no idea or engine yet, asks where to begin, or wants to bring in an existing game. A request for a game itself ('make me a game where...') is /prototype's."
-argument-hint: "[no arguments]"
+description: "Routes new and existing projects into software or game onboarding. Use for services, applications, tools, libraries, games, or any other project when the user asks where to start."
+argument-hint: "[optional project goal or kind]"
 user-invocable: true
 allowed-tools:
   - Read
@@ -22,11 +22,38 @@ model: sonnet
 
 ## Choose the project workflow
 
-Run `bash .claude/scripts/kind-read.sh` before the game onboarding below. If
-it reports `PACK: yes`, read `.studio/kind/workflow.md` and follow that workflow.
-Start by gathering the software project's goal and constraints. If the workflow
-file is absent, tell the user to run `studio-init` against this project and
-retry `/start`. Stop the game onboarding in either case.
+Run `bash .claude/scripts/kind-read.sh` from the project root. `PACK` tells
+you whether the current kind uses a software pack. Check the installed files
+separately. `SOURCE: default` means the kind has yet to be chosen.
+
+1. Use an explicitly configured kind. If the user describes a different
+   workflow, propose a change.
+2. For an unclassified project, use the user's description. A backend or
+   infrastructure product with a frontend fits `service`. A user-facing
+   app fits `application`, and automation or CLIs fit `tool`. Libraries
+   and engine development use the shared software workflow. Use `generic`
+   for other projects, including research and data work. Use game
+   onboarding for an explicit game request or existing game evidence such
+   as a game brief or configured game engine. When the intent remains
+   unclear, ask what they are building and offer Game, Service, Application,
+   Tool, and Other project.
+3. For software, check that `.studio/kind/workflow.md` and
+   `.studio/kind/gate.sh` are present. If either file is confirmed missing,
+   name the missing file and ask the user to run `studio-init` against the
+   project. If a file read is denied, report the access error.
+4. Ask permission before saving a new software kind or replacing any
+   explicitly configured kind, including an invalid value. After approval,
+   run `bash .claude/scripts/config-set.sh project.kind <kind>` with the
+   chosen enum value and verify the readback. If `project.yaml` is
+   confirmed missing, give the installer repair step for that file. If the
+   helper otherwise fails, report its error. A fresh game choice can proceed
+   without saving a kind.
+5. With a confirmed software kind and workflow, read
+   `.studio/kind/workflow.md` and continue its goal and constraints step
+   in this session. For a game or mod, continue below.
+
+Use the question tool for choices and approval. If approval is declined,
+leave the kind unchanged and stop before dispatching either workflow.
 
 ## Game onboarding
 

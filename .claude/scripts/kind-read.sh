@@ -15,7 +15,8 @@
 # Output:
 #   KIND: <value>                  game when the key is absent
 #   SOURCE: <project.yaml|default>
-#   PACK: <yes|no>                 yes only for service, application, tool, generic
+#   PACK: <yes|no>                 whether the kind uses the software workflow
+#                                  independent of whether the pack is installed
 #
 # Exit code: 0 always.
 #
@@ -41,8 +42,8 @@ fi
 
 pack=no
 case "$kind" in
-  game|engine|mod|library) shown="$kind" ;;
-  service|application|tool|generic) shown="$kind"; pack=yes ;;
+  game|mod) shown="$kind" ;;
+  service|application|tool|generic|engine|library) shown="$kind"; pack=yes ;;
   *) shown="invalid($kind)" ;;
 esac
 
